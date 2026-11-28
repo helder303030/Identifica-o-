@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SIP</title>
+  <title>SIP — Sistema de Identificação Profissional</title>
 
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#1e3a5f" />
@@ -61,21 +61,22 @@
     }
 
     .brand img {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 8px;
       object-fit: cover;
     }
 
     .brand h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       color: #1e3a8a;
     }
 
     .brand small {
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.78rem;
+      font-weight: 600;
     }
 
     .clock {
@@ -102,7 +103,7 @@
       background: var(--card);
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -171,7 +172,6 @@
       font-weight: 700;
     }
 
-    /* Sombreamento obrigatório: vermelho antes de preencher, verde após preencher */
     .req-state.is-empty {
       background-color: #fee2e2 !important;
       border-color: #ef4444 !important;
@@ -180,6 +180,61 @@
     .req-state.is-filled {
       background-color: #dcfce7 !important;
       border-color: #16a34a !important;
+    }
+
+    .same-addr-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 1.5px solid #ef4444;
+      background-color: #fee2e2;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .same-addr-box.is-filled {
+      background-color: #dcfce7;
+      border-color: #16a34a;
+    }
+
+    .bolinhas-group {
+      display: flex;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .bolinha-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .bolinha-circulo {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bolinha-item.selected .bolinha-circulo {
+      border-color: #15803d;
+      background: #15803d;
+    }
+
+    .bolinha-item.selected .bolinha-circulo::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
     }
 
     .manual-box {
@@ -222,6 +277,7 @@
     .btn-sm { width: auto; padding: 6px 10px; font-size: 0.78rem; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .nif-status {
       font-size: 0.74rem;
@@ -242,8 +298,8 @@
 
     .photo-thumb-box {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -263,9 +319,9 @@
       height: 20px;
       border-radius: 50%;
       border: none;
-      background: rgba(185, 28, 28, 0.9);
+      background: rgba(185, 28, 28, 0.92);
       color: #fff;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -279,9 +335,7 @@
       cursor: pointer;
     }
 
-    .hist-compact:hover {
-      border-color: var(--primary);
-    }
+    .hist-compact:hover { border-color: var(--primary); }
 
     .hist-badge {
       display: inline-block;
@@ -299,35 +353,41 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       white-space: pre-line;
       line-height: 1.45;
       color: #1e293b;
     }
 
-    .hist-compact.open .hist-expanded {
-      display: block;
-    }
+    .hist-compact.open .hist-expanded { display: block; }
 
-    .hist-photos {
+    .hist-photos-grid {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    .hist-photos img {
-      width: 96px;
-      height: 96px;
+    .hist-photo-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hist-photo-card img {
+      width: 100px;
+      height: 100px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border);
+      cursor: zoom-in;
     }
 
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -344,8 +404,24 @@
       border: 2px solid #dc2626;
       border-radius: 12px;
       padding: 16px;
-      max-height: 85vh;
+      max-height: 88vh;
       overflow-y: auto;
+    }
+
+    .lightbox-card {
+      width: 100%;
+      max-width: 680px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .lightbox-card img {
+      max-width: 100%;
+      max-height: 72vh;
+      border-radius: 8px;
+      object-fit: contain;
     }
 
     .missing-list {
@@ -410,22 +486,47 @@
       <img src="images.png" alt="SIP" />
       <div>
         <h1>SIP</h1>
-        <small>Sistema de Identificação Policial / Police Identification System</small>
+        <small>Sistema de Identificação Profissional</small>
       </div>
     </div>
     <div id="relogio" class="clock">--/--/---- • --:--:--</div>
   </div>
 
   <div class="nav-tabs">
-    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAba('registo')">Registo / Record</button>
-    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAba('historico')">Histórico / History (<span id="histCount">0</span>)</button>
-    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAba('definicoes')">Definições / Settings</button>
+    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAba('registo')">Registo</button>
+    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAba('historico')">Histórico (<span id="histCount">0</span>)</button>
+    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAba('definicoes')">Definições</button>
   </div>
 
   <!-- ABA 1: REGISTO -->
   <div id="panelRegisto" class="panel active">
 
-    <!-- Local da Ocorrência -->
+    <!-- 1. Título da Ocorrência (retângulo separado) -->
+    <div class="card" data-field-key="tituloOcorrencia">
+      <div class="field" style="margin-bottom:0;">
+        <label for="tituloOcorrencia" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
+        <input type="text" id="tituloOcorrencia" placeholder="Ex: Furto" oninput="guardarContexto()" />
+      </div>
+    </div>
+
+    <!-- 2. NUIPC e NPP em retângulos separados -->
+    <div class="row">
+      <div class="card" data-field-key="nuipc" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="nuipc" data-label-key="nuipc">NUIPC</label>
+          <input type="text" id="nuipc" placeholder="Opcional" oninput="guardarContexto()" />
+        </div>
+      </div>
+
+      <div class="card" data-field-key="npp" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="npp" data-label-key="npp">NPP</label>
+          <input type="text" id="npp" placeholder="Opcional" oninput="guardarContexto()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Local da Ocorrência -->
     <div class="card" data-field-key="localOcorrencia">
       <div class="card-title">
         <span data-label-key="localOcorrencia">Local da Ocorrência / Incident Location</span>
@@ -434,16 +535,9 @@
 
       <div class="row">
         <div class="field">
-          <label for="tituloOcorrencia">Título da Ocorrência / Incident Title</label>
-          <input type="text" id="tituloOcorrencia" placeholder="Ex: Furto" oninput="guardarContexto()" />
-        </div>
-        <div class="field">
           <label for="horaOcorrencia">Hora da Ocorrência / Incident Time</label>
           <input type="time" id="horaOcorrencia" oninput="guardarContexto()" />
         </div>
-      </div>
-
-      <div class="row">
         <div class="field">
           <label for="qualidade" data-label-key="qualidade">Qualidade / Role</label>
           <select id="qualidade" onchange="guardarContexto()">
@@ -454,10 +548,6 @@
             <option value="Condutor">Condutor</option>
             <option value="Outro">Outro</option>
           </select>
-        </div>
-        <div class="field">
-          <label for="nuipc" data-label-key="nuipc">NUIPC / NPP</label>
-          <input type="text" id="nuipc" placeholder="Opcional" oninput="guardarContexto()" />
         </div>
       </div>
 
@@ -510,7 +600,7 @@
         </div>
         <div class="field">
           <label>Código Postal / Postal Code</label>
-          <input type="text" id="ocoCP" placeholder="0000-000" oninput="guardarContexto()" />
+          <input type="text" id="ocoCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('ocoCP'); guardarContexto()" />
         </div>
       </div>
     </div>
@@ -558,19 +648,9 @@
           <input type="date" id="validadeDoc" class="req-state is-empty" data-req="validadeDoc" onchange="avaliarCoresObrigatorios()" />
         </div>
         <div class="field" data-field-key="emissaoDoc">
-          <label for="emissaoDoc" data-label-key="emissaoDoc">Emissão do Documento (Passaporte / Título de Residência) / Issue Date</label>
+          <label for="emissaoDoc" data-label-key="emissaoDoc">Emissão do Documento / Issue Date</label>
           <input type="date" id="emissaoDoc" />
         </div>
-      </div>
-
-      <!-- Fotografia do Documento -->
-      <div class="field" data-field-key="fotoDoc">
-        <label data-label-key="fotoDoc">Fotografia do Documento / Document Photo</label>
-        <button type="button" class="btn btn-accent" onclick="document.getElementById('fotoDocCamInput').click()">
-          Tirar / Carregar Fotografia do Documento
-        </button>
-        <input type="file" id="fotoDocCamInput" accept="image/*" capture="environment" multiple style="display:none" onchange="anexarFotosDocumento(event)" />
-        <div id="previewFotosDoc" class="photo-strip"></div>
       </div>
 
       <div class="row" data-field-key="filiacao">
@@ -676,12 +756,20 @@
         <button type="button" class="btn btn-accent btn-sm" onclick="preencherGPS('morada')">GPS</button>
       </div>
 
-      <div class="field">
-        <label>A morada é a mesma da morada da ocorrência? / Same as incident location?</label>
-        <select id="mesmaMoradaOcorrencia" onchange="aoMudarMesmaMorada()">
-          <option value="NAO">Não / No</option>
-          <option value="SIM">Sim / Yes</option>
-        </select>
+      <div id="caixaMesmaMorada" class="same-addr-box">
+        <div style="font-size:0.84rem; font-weight:800; color:#0f172a;">
+          A morada é a mesma da morada da ocorrência?
+        </div>
+        <div class="bolinhas-group">
+          <label id="bolinhaSim" class="bolinha-item" onclick="escolherMesmaMorada('SIM')">
+            <span class="bolinha-circulo"></span>
+            <span>Sim</span>
+          </label>
+          <label id="bolinhaNao" class="bolinha-item" onclick="escolherMesmaMorada('NAO')">
+            <span class="bolinha-circulo"></span>
+            <span>Não</span>
+          </label>
+        </div>
       </div>
 
       <div class="row-3">
@@ -733,7 +821,7 @@
         </div>
         <div class="field">
           <label>Código Postal / Postal Code</label>
-          <input type="text" id="morCP" oninput="avaliarCoresObrigatorios()" />
+          <input type="text" id="morCP" inputmode="numeric" maxlength="8" placeholder="0000-000" oninput="formatarCP('morCP'); avaliarCoresObrigatorios()" />
         </div>
       </div>
     </div>
@@ -804,23 +892,33 @@
       </div>
     </div>
 
+    <!-- Fotografia do Documento perto do botão Gravar -->
+    <div class="card">
+      <div class="card-title">Fotografia do Documento</div>
+      <button type="button" class="btn btn-accent" onclick="document.getElementById('fotoDocCamInput').click()">
+        Tirar Fotografia do Documento
+      </button>
+      <input type="file" id="fotoDocCamInput" accept="image/*" capture="environment" multiple style="display:none" onchange="anexarFotosDocumento(event)" />
+      <div id="previewFotosDoc" class="photo-strip"></div>
+    </div>
+
     <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.98rem;" onclick="tentarGravar()">
-      Gravar Identificação / Save Identification
+      Gravar Identificação
     </button>
   </div>
 
   <!-- ABA 2: HISTÓRICO -->
   <div id="panelHistorico" class="panel">
     <div class="card">
-      <div class="card-title">Filtrar por Data / Filter by Date</div>
-      <div class="row">
-        <div class="field">
-          <label>Data / Date</label>
-          <input type="date" id="filtroDataHist" onchange="renderizarHistorico()" />
-        </div>
-        <div class="field" style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn btn-neutral" onclick="limparFiltroData()">Todas as Datas / All Dates</button>
-        </div>
+      <div class="card-title">Filtrar por Data</div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="filtrarHoje()">Hoje</button>
+        <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="filtrarOntem()">Ontem</button>
+        <button type="button" class="btn btn-neutral btn-sm" style="width:100%;" onclick="limparFiltroData()">Todas as Datas</button>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="filtroDataHist">Data Específica</label>
+        <input type="date" id="filtroDataHist" onchange="renderizarHistorico()" />
       </div>
     </div>
     <div id="listaHistorico"></div>
@@ -829,65 +927,78 @@
   <!-- ABA 3: DEFINIÇÕES -->
   <div id="panelDefinicoes" class="panel">
     <div class="card">
-      <div class="card-title">Adicionar Opção às Listas / Add List Option</div>
+      <div class="card-title">Adicionar Opção às Listas</div>
       <div class="row">
         <div class="field">
-          <label>Lista / List</label>
+          <label>Lista</label>
           <select id="alvoListaCfg" onchange="atualizarSeletorMarcaCfg()">
-            <option value="docs">Tipos de Documento / Document Types</option>
-            <option value="estados">Estados Civis / Marital Status</option>
-            <option value="cores">Cores de Viatura / Vehicle Colors</option>
-            <option value="marcas">Marcas de Viatura / Vehicle Brands</option>
-            <option value="modelos">Modelos de Viatura / Vehicle Models</option>
+            <option value="docs">Tipos de Documento</option>
+            <option value="estados">Estados Civis</option>
+            <option value="cores">Cores de Viatura</option>
+            <option value="marcas">Marcas de Viatura</option>
+            <option value="modelos">Modelos de Viatura</option>
           </select>
         </div>
         <div class="field" id="boxMarcaAlvoCfg" style="display:none;">
-          <label>Marca / Brand</label>
+          <label>Marca</label>
           <select id="marcaAlvoCfg"></select>
         </div>
       </div>
       <div class="field">
-        <label>Nova Opção / New Option</label>
-        <input type="text" id="novaOpcaoLista" placeholder="Ex: Cartão de Residência / Residence Card ou RS6" />
+        <label>Nova Opção</label>
+        <input type="text" id="novaOpcaoLista" placeholder="Ex: Cartão de Residência ou RS6" />
       </div>
-      <button type="button" class="btn btn-primary" onclick="adicionarOpcaoLista()">+ Guardar na Lista / Add to List</button>
+      <button type="button" class="btn btn-primary" onclick="adicionarOpcaoLista()">+ Guardar na Lista</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Adicionar Campo Extra / Add Custom Field</div>
+      <div class="card-title">Adicionar Campo Extra</div>
       <div class="row">
         <div class="field">
-          <label>Título / Title (PT / EN)</label>
-          <input type="text" id="novoCampoTitulo" placeholder="Ex: Observações / Notes" />
+          <label>Título do Campo</label>
+          <input type="text" id="novoCampoTitulo" placeholder="Ex: Observações" />
         </div>
         <div class="field">
-          <label>Tipo / Type</label>
+          <label>Tipo de Caixa</label>
           <select id="novoCampoTipo">
-            <option value="text">Linha de Texto / Text Line</option>
-            <option value="textarea">Caixa de Texto / Text Area</option>
+            <option value="text">Linha de Texto</option>
+            <option value="textarea">Caixa de Texto</option>
           </select>
         </div>
       </div>
-      <button type="button" class="btn btn-success" onclick="adicionarCampoExtra()">+ Adicionar Campo / Add Field</button>
+      <button type="button" class="btn btn-success" onclick="adicionarCampoExtra()">+ Adicionar Campo</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Gerir Campos e Caixas / Manage Fields & Boxes</div>
+      <div class="card-title">Gerir Campos e Caixas</div>
       <div id="listaConfigCampos"></div>
     </div>
   </div>
 
-  <!-- MODAL DE AVISO -->
+  <!-- MODAL DE CAMPOS EM FALTA -->
   <div id="modalFaltas" class="modal-bg">
     <div class="modal-card">
-      <h3 style="margin:0 0 6px 0; color:#b91c1c;">Campos em Falta / Missing Fields</h3>
+      <h3 style="margin:0 0 6px 0; color:#b91c1c;">Campos por preencher</h3>
       <div style="font-size:0.84rem; color:#475569;">
-        N.º Segurança Social e N.º de Utente não geram aviso. Deseja gravar sem estes dados?
+        Os seguintes campos encontram-se por preencher (Segurança Social e Utente não geram aviso):
       </div>
       <ul id="ulFaltas" class="missing-list"></ul>
       <div class="grid-2">
-        <button type="button" class="btn btn-neutral" onclick="fecharModalFaltas()">Voltar / Back</button>
-        <button type="button" class="btn btn-success" onclick="confirmarGravarComFaltas()">Gravar Assim / Save Anyway</button>
+        <button type="button" class="btn btn-neutral" onclick="fecharModalFaltas()">Voltar</button>
+        <button type="button" class="btn btn-success" onclick="confirmarGravarComFaltas()">Gravar Assim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AMPLIAÇÃO DE FOTOGRAFIA -->
+  <div id="modalFoto" class="modal-bg" onclick="fecharModalFoto()">
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <img id="imgAmpliada" src="" alt="Fotografia" />
+      <div class="grid-2" style="margin-top:10px;">
+        <a id="btnDownloadAmpliada" class="btn btn-accent" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;" download="documento.jpg">
+          Descarregar Fotografia
+        </a>
+        <button type="button" class="btn btn-neutral" onclick="fecharModalFoto()">Fechar</button>
       </div>
     </div>
   </div>
@@ -895,9 +1006,9 @@
   <div id="toast" class="toast">OK</div>
 
   <script>
-    const DB_REGISTOS = 'sip_db_v5';
-    const DB_CTX = 'sip_ctx_v5';
-    const DB_CFG = 'sip_cfg_v5';
+    const DB_REGISTOS = 'sip_db_v6';
+    const DB_CTX = 'sip_ctx_v6';
+    const DB_CFG = 'sip_cfg_v6';
 
     const GEO_PT = {
       "Aveiro": {
@@ -1296,17 +1407,18 @@
     ];
 
     const CAMPOS_PADRAO = [
+      { key: "tituloOcorrencia", label: "Título da Ocorrência", visivel: true, altura: 38 },
+      { key: "nuipc", label: "NUIPC", visivel: true, altura: 38 },
+      { key: "npp", label: "NPP", visivel: true, altura: 38 },
       { key: "localOcorrencia", label: "Local da Ocorrência / Incident Location", visivel: true, altura: 38 },
       { key: "qualidade", label: "Qualidade / Role", visivel: true, altura: 38 },
-      { key: "nuipc", label: "NUIPC / NPP", visivel: true, altura: 38 },
       { key: "nome", label: "Nome Completo / Full Name", visivel: true, altura: 38 },
       { key: "dataNasc", label: "Data de Nascimento / Date of Birth", visivel: true, altura: 38 },
       { key: "idade", label: "Idade Atual / Current Age", visivel: true, altura: 38 },
       { key: "tipoDoc", label: "Tipo de Documento / Document Type", visivel: true, altura: 38 },
       { key: "numDoc", label: "N.º do Documento / Document Number", visivel: true, altura: 38 },
       { key: "validadeDoc", label: "Validade do Documento / Expiry Date", visivel: true, altura: 38 },
-      { key: "emissaoDoc", label: "Emissão do Documento (Passaporte / Título de Residência) / Issue Date", visivel: true, altura: 38 },
-      { key: "fotoDoc", label: "Fotografia do Documento / Document Photo", visivel: true, altura: 38 },
+      { key: "emissaoDoc", label: "Emissão do Documento / Issue Date", visivel: true, altura: 38 },
       { key: "filiacao", label: "Filiação / Parentage", visivel: true, altura: 38 },
       { key: "nif", label: "NIF / Tax ID", visivel: true, altura: 38 },
       { key: "niss", label: "N.º Segurança Social / Social Security No.", visivel: true, altura: 38 },
@@ -1333,6 +1445,7 @@
       campos: JSON.parse(JSON.stringify(CAMPOS_PADRAO)),
       extras: []
     };
+    let escolhaMesmaMorada = '';
     let fotosDocumentoAtuais = [];
     let pendenteFaltas = null;
 
@@ -1367,6 +1480,16 @@
       if (aba === 'definicoes') {
         atualizarSeletorMarcaCfg();
         renderizarDefinicoes();
+      }
+    }
+
+    function formatarCP(id) {
+      const el = document.getElementById(id);
+      const digitos = el.value.replace(/\D/g, '').slice(0, 7);
+      if (digitos.length > 4) {
+        el.value = `${digitos.slice(0, 4)}-${digitos.slice(4)}`;
+      } else {
+        el.value = digitos;
       }
     }
 
@@ -1463,7 +1586,6 @@
       el.value = blocos.join('-');
     }
 
-    // Cascata Geo PT (Ocorrência, Naturalidade, Morada)
     function popularDistritos(prefix) {
       const sel = document.getElementById(`${prefix}Distrito`);
       sel.innerHTML = '<option value="">— Selecionar —</option>' +
@@ -1491,13 +1613,8 @@
         '<option value="Outro">Outro</option>';
     }
 
-    function capNivel(nivel) {
-      return nivel.charAt(0).toUpperCase() + nivel.slice(1);
-    }
-
-    function capPrefix(prefix) {
-      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    }
+    function capNivel(nivel) { return nivel.charAt(0).toUpperCase() + nivel.slice(1); }
+    function capPrefix(prefix) { return prefix.charAt(0).toUpperCase() + prefix.slice(1); }
 
     function ativarManualGeo(prefix, nivel) {
       const capN = capNivel(nivel);
@@ -1525,7 +1642,6 @@
       const capN = capNivel(nivel);
       const val = document.getElementById(`${prefix}${capN}`).value;
       const dVal = document.getElementById(`${prefix}Distrito`).value;
-      const cVal = document.getElementById(`${prefix}Concelho`).value;
 
       if (nivel === 'distrito') {
         if (val === 'Outro') {
@@ -1544,7 +1660,6 @@
       } else if (nivel === 'freguesia') {
         if (val === 'Outro') ativarManualGeo(prefix, 'freguesia');
       }
-      void cVal;
       if (prefix === 'oco') guardarContexto();
     }
 
@@ -1602,19 +1717,22 @@
       }
     }
 
-    async function aoMudarMesmaMorada() {
-      const mesma = document.getElementById('mesmaMoradaOcorrencia').value === 'SIM';
-      if (!mesma) return;
-      const d = lerGeo('oco', 'distrito');
-      const c = lerGeo('oco', 'concelho');
-      const f = lerGeo('oco', 'freguesia');
-      await definirGeo('mor', d, c, f);
-      document.getElementById('morRua').value = document.getElementById('ocoRua').value;
-      document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
-      document.getElementById('morAndar').value = document.getElementById('ocoAndar').value;
-      document.getElementById('morCP').value = document.getElementById('ocoCP').value;
+    async function escolherMesmaMorada(opcao) {
+      escolhaMesmaMorada = opcao;
+      document.getElementById('bolinhaSim').classList.toggle('selected', opcao === 'SIM');
+      document.getElementById('bolinhaNao').classList.toggle('selected', opcao === 'NAO');
+      document.getElementById('caixaMesmaMorada').classList.add('is-filled');
+
+      if (opcao === 'SIM') {
+        await definirGeo('mor', lerGeo('oco', 'distrito'), lerGeo('oco', 'concelho'), lerGeo('oco', 'freguesia'));
+        document.getElementById('morRua').value = document.getElementById('ocoRua').value;
+        document.getElementById('morPorta').value = document.getElementById('ocoPorta').value || 'N.º ';
+        document.getElementById('morAndar').value = document.getElementById('ocoAndar').value;
+        document.getElementById('morCP').value = document.getElementById('ocoCP').value;
+        formatarCP('morCP');
+        mostrarToast('Morada copiada da ocorrência!');
+      }
       avaliarCoresObrigatorios();
-      mostrarToast('Morada copiada da ocorrência!');
     }
 
     function preencherGPS(alvo) {
@@ -1640,7 +1758,10 @@
             await definirGeo(prefix, dist, conc, freg);
             if (rua) document.getElementById(`${prefix}Rua`).value = rua;
             document.getElementById(`${prefix}Porta`).value = porta;
-            if (cp) document.getElementById(`${prefix}CP`).value = cp;
+            if (cp) {
+              document.getElementById(`${prefix}CP`).value = cp;
+              formatarCP(`${prefix}CP`);
+            }
             if (alvo === 'ocorrencia') guardarContexto();
             avaliarCoresObrigatorios();
             mostrarToast('GPS aplicado!');
@@ -1720,9 +1841,11 @@
         el.classList.toggle('is-filled', preenchido);
         el.classList.toggle('is-empty', !preenchido);
       });
+
+      const caixaMesma = document.getElementById('caixaMesmaMorada');
+      caixaMesma.classList.toggle('is-filled', Boolean(escolhaMesmaMorada));
     }
 
-    // Fotografias do documento
     function anexarFotosDocumento(ev) {
       const files = Array.from(ev.target.files || []);
       for (const f of files) {
@@ -1731,12 +1854,12 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxW = 900;
+            const maxW = 1000;
             const scale = img.width > maxW ? maxW / img.width : 1;
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            fotosDocumentoAtuais.push(canvas.toDataURL('image/jpeg', 0.78));
+            fotosDocumentoAtuais.push(canvas.toDataURL('image/jpeg', 0.82));
             renderizarThumbsDoc();
           };
           img.src = reader.result;
@@ -1755,7 +1878,7 @@
       const box = document.getElementById('previewFotosDoc');
       box.innerHTML = fotosDocumentoAtuais.map((src, i) => `
         <div class="photo-thumb-box">
-          <img src="${src}" alt="Doc ${i + 1}" />
+          <img src="${src}" alt="Foto ${i + 1}" />
           <button type="button" class="photo-del-btn" onclick="removerFotoDoc(${i})">×</button>
         </div>
       `).join('');
@@ -1766,9 +1889,10 @@
       hEl.dataset.touched = '1';
       localStorage.setItem(DB_CTX, JSON.stringify({
         tituloOcorrencia: document.getElementById('tituloOcorrencia').value,
+        nuipc: document.getElementById('nuipc').value,
+        npp: document.getElementById('npp').value,
         horaOcorrencia: hEl.value,
         qualidade: document.getElementById('qualidade').value,
-        nuipc: document.getElementById('nuipc').value,
         ocoDistrito: lerGeo('oco', 'distrito'),
         ocoConcelho: lerGeo('oco', 'concelho'),
         ocoFreguesia: lerGeo('oco', 'freguesia'),
@@ -1782,20 +1906,24 @@
     async function carregarContexto() {
       const c = JSON.parse(localStorage.getItem(DB_CTX)) || {};
       if (c.tituloOcorrencia) document.getElementById('tituloOcorrencia').value = c.tituloOcorrencia;
+      if (c.nuipc) document.getElementById('nuipc').value = c.nuipc;
+      if (c.npp) document.getElementById('npp').value = c.npp;
       if (c.horaOcorrencia) {
         const hEl = document.getElementById('horaOcorrencia');
         hEl.value = c.horaOcorrencia;
         hEl.dataset.touched = '1';
       }
       if (c.qualidade) document.getElementById('qualidade').value = c.qualidade;
-      if (c.nuipc) document.getElementById('nuipc').value = c.nuipc;
       if (c.ocoDistrito || c.ocoConcelho || c.ocoFreguesia) {
         await definirGeo('oco', c.ocoDistrito || '', c.ocoConcelho || '', c.ocoFreguesia || '');
       }
       if (c.ocoRua) document.getElementById('ocoRua').value = c.ocoRua;
       if (c.ocoPorta) document.getElementById('ocoPorta').value = c.ocoPorta;
       if (c.ocoAndar) document.getElementById('ocoAndar').value = c.ocoAndar;
-      if (c.ocoCP) document.getElementById('ocoCP').value = c.ocoCP;
+      if (c.ocoCP) {
+        document.getElementById('ocoCP').value = c.ocoCP;
+        formatarCP('ocoCP');
+      }
     }
 
     function lerExtras() {
@@ -1846,9 +1974,10 @@
         dataPT: agora.toLocaleDateString('pt-PT'),
         horaPT: agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
         tituloOcorrencia: document.getElementById('tituloOcorrencia').value.trim(),
+        nuipc: document.getElementById('nuipc').value.trim(),
+        npp: document.getElementById('npp').value.trim(),
         horaOcorrencia: document.getElementById('horaOcorrencia').value,
         qualidade: document.getElementById('qualidade').value,
-        nuipc: document.getElementById('nuipc').value.trim(),
         localOcorrencia,
         nome: document.getElementById('nome').value.trim(),
         dataNasc: document.getElementById('dataNasc').value,
@@ -1867,6 +1996,7 @@
         profissao: document.getElementById('profissao').value.trim(),
         estadoCivil,
         naturalidade: natTexto,
+        mesmaMoradaOcorrencia: escolhaMesmaMorada,
         morada,
         contacto1: document.getElementById('contacto1').value.trim(),
         contacto2: document.getElementById('contacto2').value.trim(),
@@ -1880,19 +2010,20 @@
 
     function obterFaltas(d) {
       const f = [];
-      if (!d.nome) f.push('Nome Completo / Full Name');
-      if (!d.dataNasc) f.push('Data de Nascimento / Date of Birth');
-      if (!d.tipoDoc) f.push('Tipo de Documento / Document Type');
-      if (!d.numDoc) f.push('N.º do Documento / Document Number');
-      if (!d.validadeDoc) f.push('Validade do Documento / Expiry Date');
-      if (!d.pai) f.push('Filiação — Pai / Parentage — Father');
-      if (!d.mae) f.push('Filiação — Mãe / Parentage — Mother');
-      if (!d.nif) f.push('NIF / Tax ID');
-      if (!d.profissao) f.push('Profissão / Occupation');
-      if (!d.estadoCivil) f.push('Estado Civil / Marital Status');
-      if (!d.naturalidade) f.push('Naturalidade / Place of Birth');
-      if (!d.morada) f.push('Morada Completa / Full Address');
-      if (!d.contacto1) f.push('Contacto 1 / Contact 1');
+      if (!d.nome) f.push('Nome Completo');
+      if (!d.dataNasc) f.push('Data de Nascimento');
+      if (!d.tipoDoc) f.push('Tipo de Documento');
+      if (!d.numDoc) f.push('N.º do Documento');
+      if (!d.validadeDoc) f.push('Validade do Documento');
+      if (!d.pai) f.push('Filiação — Pai');
+      if (!d.mae) f.push('Filiação — Mãe');
+      if (!d.nif) f.push('NIF');
+      if (!d.profissao) f.push('Profissão');
+      if (!d.estadoCivil) f.push('Estado Civil');
+      if (!d.naturalidade) f.push('Naturalidade');
+      if (!d.mesmaMoradaOcorrencia) f.push('Morada igual à da ocorrência (Sim ou Não)');
+      if (!d.morada) f.push('Morada Completa');
+      if (!d.contacto1) f.push('Contacto 1');
       return f;
     }
 
@@ -1940,7 +2071,9 @@
         if (el) el.value = '';
       });
       document.getElementById('morPorta').value = 'N.º ';
-      document.getElementById('mesmaMoradaOcorrencia').value = 'NAO';
+      escolhaMesmaMorada = '';
+      document.getElementById('bolinhaSim').classList.remove('selected');
+      document.getElementById('bolinhaNao').classList.remove('selected');
       document.getElementById('nifMsg').textContent = '';
       fotosDocumentoAtuais = [];
       renderizarThumbsDoc();
@@ -1973,29 +2106,30 @@
       return `${d}/${m}/${y}`;
     }
 
-    function textoPartilha(r) {
+    function textoHistoricoPT(r) {
       const l = [];
-      if (r.tituloOcorrencia) l.push(`Ocorrência / Incident: ${r.tituloOcorrencia}`);
-      l.push(`Qualidade / Role: ${r.qualidade}`);
-      l.push(`Nome / Name: ${r.nome || '(Sem nome)'}`);
-      if (r.nuipc) l.push(`NUIPC / NPP: ${r.nuipc}`);
-      if (r.localOcorrencia) l.push(`Local / Location: ${r.localOcorrencia}${r.horaOcorrencia ? ` (${r.horaOcorrencia})` : ''}`);
-      if (r.dataNasc) l.push(`Data Nasc. / DOB: ${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`);
-      if (r.tipoDoc || r.numDoc) l.push(`Documento / Document: ${r.tipoDoc || ''} ${r.numDoc || ''}`.trim());
-      if (r.validadeDoc) l.push(`Validade / Expiry: ${formatarDataPT(r.validadeDoc)}`);
-      if (r.emissaoDoc) l.push(`Emissão / Issue: ${formatarDataPT(r.emissaoDoc)}`);
-      if (r.filiacao) l.push(`Filiação / Parentage: ${r.filiacao}`);
-      if (r.nif) l.push(`NIF / Tax ID: ${r.nif}`);
-      if (r.niss) l.push(`Seg. Social / Social Sec.: ${r.niss}`);
-      if (r.utente) l.push(`Utente / Health No.: ${r.utente}`);
-      if (r.profissao) l.push(`Profissão / Occupation: ${r.profissao}`);
-      if (r.estadoCivil) l.push(`Estado Civil / Marital Status: ${r.estadoCivil}`);
-      if (r.naturalidade) l.push(`Naturalidade / Birthplace: ${r.naturalidade}`);
-      if (r.morada) l.push(`Morada / Address: ${r.morada}`);
-      if (r.contacto1) l.push(`Contacto 1 / Contact 1: ${r.contacto1}`);
-      if (r.contacto2) l.push(`Contacto 2 / Contact 2: ${r.contacto2}`);
+      if (r.tituloOcorrencia) l.push(`Ocorrência: ${r.tituloOcorrencia}`);
+      l.push(`Qualidade: ${r.qualidade}`);
+      l.push(`Nome Completo: ${r.nome || '(Sem nome)'}`);
+      if (r.nuipc) l.push(`NUIPC: ${r.nuipc}`);
+      if (r.npp) l.push(`NPP: ${r.npp}`);
+      if (r.localOcorrencia) l.push(`Local da Ocorrência: ${r.localOcorrencia}${r.horaOcorrencia ? ` (${r.horaOcorrencia})` : ''}`);
+      if (r.dataNasc) l.push(`Data de Nascimento: ${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`);
+      if (r.tipoDoc || r.numDoc) l.push(`Documento: ${r.tipoDoc || ''} ${r.numDoc || ''}`.trim());
+      if (r.validadeDoc) l.push(`Validade do Documento: ${formatarDataPT(r.validadeDoc)}`);
+      if (r.emissaoDoc) l.push(`Emissão do Documento: ${formatarDataPT(r.emissaoDoc)}`);
+      if (r.filiacao) l.push(`Filiação: ${r.filiacao}`);
+      if (r.nif) l.push(`NIF: ${r.nif}`);
+      if (r.niss) l.push(`N.º Segurança Social: ${r.niss}`);
+      if (r.utente) l.push(`N.º de Utente: ${r.utente}`);
+      if (r.profissao) l.push(`Profissão: ${r.profissao}`);
+      if (r.estadoCivil) l.push(`Estado Civil: ${r.estadoCivil}`);
+      if (r.naturalidade) l.push(`Naturalidade: ${r.naturalidade}`);
+      if (r.morada) l.push(`Morada Completa: ${r.morada}`);
+      if (r.contacto1) l.push(`Contacto 1: ${r.contacto1}`);
+      if (r.contacto2) l.push(`Contacto 2: ${r.contacto2}`);
       if (r.matricula || r.marca || r.modelo || r.cor) {
-        l.push(`Viatura / Vehicle: ${[r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')}`);
+        l.push(`Viatura: ${[r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')}`);
       }
       if (r.extras) {
         for (const ex of cfg.extras) {
@@ -2005,19 +2139,90 @@
       return l.join('\n');
     }
 
-    async function partilharRegisto(ev, id) {
+    function dataDataURLparaFicheiro(dataUrl, nomeFicheiro) {
+      const partes = dataUrl.split(',');
+      const mime = partes[0].match(/:(.*?);/)[1];
+      const bin = atob(partes[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new File([arr], nomeFicheiro, { type: mime });
+    }
+
+    async function partilharTXT(ev, id) {
       ev.stopPropagation();
       const r = registos.find(x => x.id === id);
       if (!r) return;
-      const texto = textoPartilha(r);
+      const texto = textoHistoricoPT(r);
+      const nomeBase = (r.nome || 'identificacao').toLowerCase().replace(/[^a-z0-9]+/gi, '_');
+      const ficheiroTxt = new File([texto], `${nomeBase}.txt`, { type: 'text/plain;charset=utf-8' });
+
       try {
         if (navigator.share) {
-          await navigator.share({ title: r.tituloOcorrencia || r.nome || 'Identificação SIP', text: texto });
+          if (navigator.canShare && navigator.canShare({ files: [ficheiroTxt] })) {
+            await navigator.share({
+              title: r.tituloOcorrencia || r.nome || 'Identificação',
+              text: texto,
+              files: [ficheiroTxt]
+            });
+            return;
+          }
+          await navigator.share({
+            title: r.tituloOcorrencia || r.nome || 'Identificação',
+            text: texto
+          });
           return;
         }
       } catch (_) {}
+
+      const url = URL.createObjectURL(ficheiroTxt);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${nomeBase}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('Ficheiro TXT gerado!');
+    }
+
+    async function enviarTextoEFotos(ev, id) {
+      ev.stopPropagation();
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      const texto = textoHistoricoPT(r);
+      const fotos = (r.fotosDoc || []).map((src, idx) => dataDataURLparaFicheiro(src, `documento_${idx + 1}.jpg`));
+
+      try {
+        if (navigator.share) {
+          if (fotos.length && navigator.canShare && navigator.canShare({ files: fotos })) {
+            await navigator.share({
+              title: r.tituloOcorrencia || r.nome || 'Identificação',
+              text: texto,
+              files: fotos
+            });
+            return;
+          }
+          await navigator.share({
+            title: r.tituloOcorrencia || r.nome || 'Identificação',
+            text: texto
+          });
+          return;
+        }
+      } catch (_) {}
+
       await navigator.clipboard.writeText(texto);
-      mostrarToast('Texto copiado para partilhar!');
+      mostrarToast('Texto copiado! Descarregue as fotos para anexar.');
+    }
+
+    function abrirFotoAmpliada(ev, src, nomeArq) {
+      ev.stopPropagation();
+      document.getElementById('imgAmpliada').src = src;
+      const dl = document.getElementById('btnDownloadAmpliada');
+      dl.href = src;
+      dl.download = nomeArq;
+      document.getElementById('modalFoto').classList.add('open');
+    }
+
+    function fecharModalFoto() {
+      document.getElementById('modalFoto').classList.remove('open');
     }
 
     function eliminarRegisto(ev, id) {
@@ -2031,6 +2236,18 @@
 
     function toggleCartaoHist(el) {
       el.classList.toggle('open');
+    }
+
+    function filtrarHoje() {
+      document.getElementById('filtroDataHist').value = new Date().toISOString().slice(0, 10);
+      renderizarHistorico();
+    }
+
+    function filtrarOntem() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      document.getElementById('filtroDataHist').value = d.toISOString().slice(0, 10);
+      renderizarHistorico();
     }
 
     function limparFiltroData() {
@@ -2048,7 +2265,7 @@
       const cont = document.getElementById('listaHistorico');
 
       if (!lista.length) {
-        cont.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Sem registos.</div>';
+        cont.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Sem registos para esta seleção.</div>';
         return;
       }
 
@@ -2064,10 +2281,17 @@
         <div class="card">
           <div class="card-title"><span>${d.includes('-') ? formatarDataPT(d) : d}</span><span>${grupos[d].length}</span></div>
           ${grupos[d].map(r => {
-            const detalhes = textoPartilha(r).split('\n').slice(1).join('\n');
+            const proc = [r.nuipc ? `NUIPC: ${r.nuipc}` : '', r.npp ? `NPP: ${r.npp}` : ''].filter(Boolean).join(' • ');
+            const detalhes = textoHistoricoPT(r);
             const fotosHtml = (r.fotosDoc && r.fotosDoc.length)
-              ? `<div class="hist-photos">${r.fotosDoc.map(src => `<img src="${src}" alt="Documento" />`).join('')}</div>`
+              ? `<div class="hist-photos-grid">${r.fotosDoc.map((src, i) => `
+                  <div class="hist-photo-card" onclick="event.stopPropagation()">
+                    <img src="${src}" alt="Documento ${i + 1}" onclick="abrirFotoAmpliada(event, '${src}', 'documento_${i + 1}.jpg')" />
+                    <a href="${src}" download="documento_${i + 1}.jpg" class="btn btn-neutral btn-sm" style="text-decoration:none; text-align:center;">Download</a>
+                  </div>
+                `).join('')}</div>`
               : '';
+
             return `
               <div class="hist-compact" onclick="toggleCartaoHist(this)">
                 <span class="hist-badge">${r.qualidade}${r.tituloOcorrencia ? ' • ' + r.tituloOcorrencia : ''}</span>
@@ -2075,13 +2299,14 @@
                 <div style="font-size:0.82rem; color:#475569; margin-top:2px;">
                   ${r.localOcorrencia || 'Sem local'}
                 </div>
-                ${r.nuipc ? `<div style="font-size:0.78rem; color:#1d4ed8; font-weight:700; margin-top:2px;">NUIPC / NPP: ${r.nuipc}</div>` : ''}
+                ${proc ? `<div style="font-size:0.78rem; color:#1d4ed8; font-weight:700; margin-top:2px;">${proc}</div>` : ''}
                 <div class="hist-expanded">
                   <div>${detalhes}</div>
                   ${fotosHtml}
-                  <div style="display:flex; gap:8px; margin-top:10px;">
-                    <button type="button" class="btn btn-success btn-sm" onclick="partilharRegisto(event, ${r.id})">Partilhar</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="eliminarRegisto(event, ${r.id})">Eliminar</button>
+                  <div class="grid-3" style="margin-top:10px;">
+                    <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="partilharTXT(event, ${r.id})">Partilhar TXT</button>
+                    <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="enviarTextoEFotos(event, ${r.id})">Enviar Texto + Fotos</button>
+                    <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="eliminarRegisto(event, ${r.id})">Eliminar</button>
                   </div>
                 </div>
               </div>
@@ -2091,7 +2316,6 @@
       `).join('');
     }
 
-    // Definições: listas, extras, títulos, visibilidade e altura
     function atualizarSeletorMarcaCfg() {
       const alvo = document.getElementById('alvoListaCfg').value;
       const box = document.getElementById('boxMarcaAlvoCfg');
@@ -2130,7 +2354,7 @@
       salvarCfg();
       document.getElementById('novaOpcaoLista').value = '';
       avaliarCoresObrigatorios();
-      mostrarToast('Opção adicionada!');
+      mostrarToast('Opção guardada!');
     }
 
     function renderizarExtras() {
@@ -2230,7 +2454,6 @@
       aplicarConfigDOM();
     }
 
-    // Arranque
     atualizarRelogio();
     setInterval(atualizarRelogio, 1000);
     popularLista('tipoDocSelect', cfg.docs);
