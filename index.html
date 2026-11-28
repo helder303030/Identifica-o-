@@ -6,10 +6,10 @@
   <title>SIP</title>
 
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1e3a5f" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SIP" />
   <link rel="apple-touch-icon" href="icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg" />
   <link rel="icon" type="image/jpeg" href="icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg" />
@@ -17,16 +17,17 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --input: #0b1220;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --input: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
       --accent: #0284c7;
-      --success: #16a34a;
-      --danger: #dc2626;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --chip: #e2e8f0;
     }
 
     * {
@@ -36,7 +37,7 @@
 
     body {
       margin: 0;
-      padding: 14px;
+      padding: 12px;
       background: var(--bg);
       color: var(--text);
       padding-bottom: 96px;
@@ -48,61 +49,65 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .title-group h1 {
-      margin: 0;
-      font-size: 1.18rem;
-    }
-
-    .title-group .sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .clock-box {
       background: var(--card);
       border: 1px solid var(--border);
-      padding: 6px 10px;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #1e3a8a;
+    }
+
+    .brand small {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .clock {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
       border-radius: 8px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: #e2e8f0;
-      text-align: right;
     }
 
-    .tabs {
+    .nav-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .tab-btn {
-      padding: 10px;
+    .nav-btn {
+      padding: 10px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
-    .tab-btn.active {
+    .nav-btn.active {
       background: var(--primary);
-      color: #fff;
+      color: #ffffff;
       border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
     }
 
-    .tab-panel {
+    .panel {
       display: none;
     }
 
-    .tab-panel.active {
+    .panel.active {
       display: block;
     }
 
@@ -111,27 +116,25 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
 
-    .section-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #93c5fd;
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #1e3a8a;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin: 0 0 12px 0;
+      letter-spacing: 0.03em;
+      margin: 0 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .row-nasc-idade {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
       gap: 10px;
     }
 
@@ -141,152 +144,151 @@
       gap: 10px;
     }
 
+    .row-nasc-idade {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
     @media (max-width: 640px) {
-      .row, .row-nasc-idade, .row-3 {
+      .row, .row-3, .row-nasc-idade {
         grid-template-columns: 1fr;
       }
     }
 
     .field {
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
 
     label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 4px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 10px 11px;
+      padding: 9px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--input);
       color: var(--text);
-      font-size: 0.94rem;
+      font-size: 0.93rem;
     }
 
     input[readonly] {
-      background: #172033;
-      color: #cbd5e1;
+      background: #e2e8f0;
       font-weight: 700;
+      color: #0f172a;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
+      background: #ffffff;
     }
 
-    textarea {
-      resize: vertical;
-      min-height: 58px;
+    .inline-custom {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
-    .nif-feedback {
-      font-size: 0.76rem;
-      margin-top: 4px;
-      min-height: 16px;
+    .inline-custom input {
+      flex: 1;
     }
 
-    .nif-ok { color: #4ade80; }
-    .nif-err { color: #f87171; font-weight: 600; }
+    .btn-back-list {
+      width: auto;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--chip);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .btn {
       width: 100%;
-      padding: 11px;
+      padding: 10px 12px;
       border: none;
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
     }
 
-    .btn:active { opacity: 0.85; }
+    .btn:active { transform: scale(0.99); }
     .btn-primary { background: var(--primary); }
     .btn-accent  { background: var(--accent); }
     .btn-success { background: var(--success); }
     .btn-danger  { background: var(--danger); }
-    .btn-neutral { background: #475569; }
-    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-neutral { background: #64748b; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.78rem; }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .nif-status {
+      font-size: 0.75rem;
+      margin-top: 3px;
+      min-height: 15px;
+      font-weight: 700;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .nif-valid { color: #15803d; }
+    .nif-invalid { color: #b91c1c; }
 
     video {
       width: 100%;
-      max-height: 240px;
+      max-height: 230px;
       border-radius: 8px;
       background: #000;
       display: none;
       margin-top: 8px;
-      border: 1px solid var(--border);
     }
 
-    .status-box {
+    .status-line {
       font-size: 0.78rem;
-      color: #bae6fd;
-      margin-top: 8px;
+      color: #0369a1;
+      margin-top: 6px;
       min-height: 16px;
+      font-weight: 600;
     }
 
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.82);
+      background: rgba(15, 23, 42, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 200;
+      padding: 14px;
+      z-index: 300;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-bg.open { display: flex; }
 
-    .modal-box {
+    .modal-card {
       width: 100%;
       max-width: 460px;
-      background: var(--card);
-      border: 1px solid #ef4444;
+      background: #ffffff;
+      border: 2px solid #dc2626;
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       max-height: 85vh;
       overflow-y: auto;
-    }
-
-    .modal-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fca5a5;
-      margin: 0 0 8px 0;
-    }
-
-    .modal-sub {
-      font-size: 0.84rem;
-      color: #cbd5e1;
-      margin-bottom: 12px;
     }
 
     .missing-list {
       list-style: none;
       padding: 0;
-      margin: 0 0 16px 0;
+      margin: 10px 0 14px 0;
     }
 
     .missing-list li {
@@ -295,68 +297,71 @@
       gap: 8px;
       padding: 6px 8px;
       border-radius: 6px;
-      background: rgba(220, 38, 38, 0.12);
-      margin-bottom: 6px;
-      font-size: 0.88rem;
-      color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 5px;
     }
 
-    .red-dot {
+    .dot-red {
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #ef4444;
+      background: #dc2626;
       flex-shrink: 0;
     }
 
-    .date-group-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #93c5fd;
-      margin: 14px 0 8px 0;
-      padding-bottom: 4px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .person-item {
-      background: var(--input);
+    .hist-item {
+      background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
     }
 
-    .badge {
+    .hist-badge {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
       font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: #334155;
-      color: #e2e8f0;
-      margin-bottom: 6px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
     }
 
-    .person-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .person-details { font-size: 0.84rem; color: #cbd5e1; line-height: 1.45; white-space: pre-line; }
-    .item-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .hist-text {
+      font-size: 0.84rem;
+      white-space: pre-line;
+      line-height: 1.45;
+      color: #1e293b;
+      margin-top: 6px;
+    }
+
+    .setting-row {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      background: #10b981;
-      color: #064e3b;
-      font-weight: 700;
+      background: #0f172a;
+      color: #ffffff;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s;
-      z-index: 300;
+      transition: opacity 0.2s;
+      z-index: 400;
     }
 
     .toast.show { opacity: 1; }
@@ -365,306 +370,818 @@
 <body>
 
   <div class="topbar">
-    <div class="title-group">
-      <h1>SIP — Identificação em Ocorrência</h1>
-      <div class="sub">Sistema de Identificação Policial • Local no dispositivo</div>
+    <div class="brand">
+      <h1>SIP</h1>
+      <small>Sistema de Identificação Policial / Police Identification System</small>
     </div>
-    <div id="relogio" class="clock-box">--/--/---- • --:--:--</div>
+    <div id="relogio" class="clock">--/--/---- • --:--:--</div>
   </div>
 
-  <div class="tabs">
-    <button type="button" id="tabBtnRegisto" class="tab-btn active" onclick="mudarSeparador('registo')">Registo Atual</button>
-    <button type="button" id="tabBtnHistorico" class="tab-btn" onclick="mudarSeparador('historico')">Histórico por Datas (<span id="contadorHist">0</span>)</button>
+  <div class="nav-tabs">
+    <button type="button" id="btnTabRegisto" class="nav-btn active" onclick="abrirAba('registo')">Registo / Record</button>
+    <button type="button" id="btnTabHistorico" class="nav-btn" onclick="abrirAba('historico')">Histórico / History (<span id="histCount">0</span>)</button>
+    <button type="button" id="btnTabDefinicoes" class="nav-btn" onclick="abrirAba('definicoes')">Definições / Settings</button>
   </div>
 
-  <!-- SEPARADOR 1: REGISTO ATUAL -->
-  <div id="panelRegisto" class="tab-panel active">
+  <!-- ABA 1: REGISTO -->
+  <div id="panelRegisto" class="panel active">
 
     <!-- Câmara / OCR -->
-    <div class="card">
-      <div class="section-title">Leitura por Câmara / Fotografia (Auxílio)</div>
+    <div class="card" data-sec="camara">
+      <div class="card-title">Leitura por Câmara / Camera OCR</div>
       <div class="grid-2">
-        <button type="button" class="btn btn-accent" onclick="abrirCameraCaptura()">Abrir Câmara</button>
-        <button type="button" class="btn btn-primary" onclick="document.getElementById('fotoDocInput').click()">Carregar Foto / OCR</button>
+        <button type="button" class="btn btn-accent" onclick="abrirCamera()">Abrir Câmara / Open Camera</button>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('inputFoto').click()">Foto OCR / Photo OCR</button>
       </div>
-      <input type="file" id="fotoDocInput" accept="image/*" capture="environment" style="display:none" onchange="processarFotoOCR(event)" />
-
-      <div id="controlesCamera" style="display:none; margin-top:8px;" class="grid-3">
-        <button type="button" class="btn btn-success btn-sm" onclick="capturarFrameAgora()">Ler MRZ / Zona</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="capturarFotoCompletaCamera()">OCR Foto Completa</button>
-        <button type="button" class="btn btn-danger btn-sm" onclick="pararCamera()">Fechar Câmara</button>
+      <input type="file" id="inputFoto" accept="image/*" capture="environment" style="display:none" onchange="lerImagemArquivo(event)" />
+      <div id="barraCamera" style="display:none; margin-top:8px;" class="grid-3">
+        <button type="button" class="btn btn-success btn-sm" onclick="capturarZonaMRZ()">Ler MRZ / Scan MRZ</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="capturarFotoOCR()">OCR Completo / Full OCR</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="fecharCamera()">Fechar / Close</button>
       </div>
-
-      <video id="videoCam" autoplay playsinline muted></video>
-      <canvas id="canvasWork" style="display:none;"></canvas>
-      <div id="scanStatus" class="status-box"></div>
+      <video id="videoPreview" autoplay playsinline muted></video>
+      <canvas id="canvasOculto" style="display:none;"></canvas>
+      <div id="estadoLeitura" class="status-line"></div>
     </div>
 
-    <!-- Contexto da Ocorrência -->
-    <div class="card">
-      <div class="section-title">Contexto da Ocorrência</div>
+    <!-- Local da Ocorrência -->
+    <div class="card" data-field-key="localOcorrencia">
+      <div class="card-title">
+        <span data-label-key="localOcorrencia">Local da Ocorrência / Incident Location</span>
+        <button type="button" class="btn btn-accent btn-sm" onclick="preencherGPS('ocorrencia')">GPS</button>
+      </div>
+      <div class="field">
+        <input type="text" id="localOcorrencia" placeholder="Rua, artéria ou referência / Street or reference" oninput="guardarContexto()" />
+      </div>
       <div class="row">
         <div class="field">
-          <label for="qualidade">Qualidade / Papel</label>
-          <select id="qualidade" onchange="salvarContexto()">
-            <option value="Denunciante">Denunciante</option>
-            <option value="Suspeito">Suspeito / Arguido</option>
-            <option value="Vítima">Vítima / Lesado</option>
-            <option value="Testemunha">Testemunha</option>
-            <option value="Condutor">Condutor</option>
-            <option value="Identificado">Outro Identificado</option>
+          <label data-label-key="qualidade">Qualidade / Role</label>
+          <select id="qualidade" onchange="guardarContexto()">
+            <option value="Denunciante / Reporter">Denunciante / Reporter</option>
+            <option value="Suspeito / Suspect">Suspeito / Suspect</option>
+            <option value="Vítima / Victim">Vítima / Victim</option>
+            <option value="Testemunha / Witness">Testemunha / Witness</option>
+            <option value="Condutor / Driver">Condutor / Driver</option>
+            <option value="Outro / Other">Outro / Other</option>
           </select>
         </div>
         <div class="field">
-          <label for="nuipc">NUIPC / NPP / Ref.</label>
-          <input type="text" id="nuipc" placeholder="Opcional" oninput="salvarContexto()" />
+          <label data-label-key="nuipc">NUIPC / Ref.</label>
+          <input type="text" id="nuipc" placeholder="Opcional / Optional" oninput="guardarContexto()" />
         </div>
       </div>
     </div>
 
-    <!-- Dados de Identificação -->
-    <div class="card">
-      <div class="section-title">Dados de Identificação</div>
+    <!-- Viatura Associada -->
+    <div class="card" data-field-key="viatura">
+      <div class="card-title"><span data-label-key="viatura">Viatura Associada / Associated Vehicle</span></div>
+      <div class="row">
+        <div class="field">
+          <label>Tipo de Matrícula / Plate Type</label>
+          <select id="tipoMatricula" onchange="aoMudarTipoMatricula()">
+            <option value="PT">Portuguesa (AA-00-BB) / Portuguese</option>
+            <option value="ESTRANGEIRA">Estrangeira / Foreign Plate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-label-key="matricula">Matrícula / License Plate</label>
+          <input type="text" id="matricula" placeholder="Ex: AA-00-BB" oninput="formatarMatricula()" />
+        </div>
+      </div>
+      <div class="row-3">
+        <div class="field">
+          <label data-label-key="marca">Marca / Brand</label>
+          <div id="wrapMarca" class="inline-custom">
+            <select id="marcaSelect" onchange="tratarSeletorOutro('marcaSelect', 'marcaManual', 'wrapMarca', 'Marca / Brand')"></select>
+          </div>
+          <input type="text" id="marcaManual" style="display:none;" placeholder="Marca / Brand" />
+        </div>
+        <div class="field">
+          <label data-label-key="modelo">Modelo / Model</label>
+          <div id="wrapModelo" class="inline-custom">
+            <select id="modeloSelect" onchange="tratarSeletorOutro('modeloSelect', 'modeloManual', 'wrapModelo', 'Modelo / Model')"></select>
+          </div>
+          <input type="text" id="modeloManual" style="display:none;" placeholder="Modelo / Model" />
+        </div>
+        <div class="field">
+          <label data-label-key="cor">Cor / Color</label>
+          <div id="wrapCor" class="inline-custom">
+            <select id="corSelect" onchange="tratarSeletorOutro('corSelect', 'corManual', 'wrapCor', 'Cor / Color')"></select>
+          </div>
+          <input type="text" id="corManual" style="display:none;" placeholder="Cor / Color" />
+        </div>
+      </div>
+    </div>
 
-      <div class="field">
-        <label for="nome">Nome Completo</label>
-        <input type="text" id="nome" placeholder="Nome completo" />
+    <!-- Identificação Principal -->
+    <div class="card">
+      <div class="card-title">Identificação / Personal Identification</div>
+
+      <div class="field" data-field-key="nome">
+        <label data-label-key="nome">Nome Completo / Full Name</label>
+        <input type="text" id="nome" placeholder="Nome completo / Full name" />
       </div>
 
       <div class="row-nasc-idade">
-        <div class="field">
-          <label for="dataNasc">Data de Nascimento</label>
+        <div class="field" data-field-key="dataNasc">
+          <label data-label-key="dataNasc">Data de Nascimento / Date of Birth</label>
           <input type="date" id="dataNasc" onchange="calcularIdade()" />
         </div>
-        <div class="field">
-          <label for="idade">Idade Atual</label>
+        <div class="field" data-field-key="idade">
+          <label data-label-key="idade">Idade Atual / Current Age</label>
           <input type="text" id="idade" readonly placeholder="—" />
         </div>
       </div>
 
       <div class="row">
-        <div class="field">
-          <label for="estadoCivil">Estado Civil</label>
-          <select id="estadoCivil">
-            <option value="">— Selecionar —</option>
-            <option value="Solteiro(a)">Solteiro(a)</option>
-            <option value="Casado(a)">Casado(a)</option>
-            <option value="União de Facto">União de Facto</option>
-            <option value="Divorciado(a)">Divorciado(a)</option>
-            <option value="Separado(a)">Separado(a)</option>
-            <option value="Viúvo(a)">Viúvo(a)</option>
-            <option value="Outro">Outro</option>
-          </select>
+        <div class="field" data-field-key="tipoDoc">
+          <label data-label-key="tipoDoc">Tipo de Documento / Document Type</label>
+          <div id="wrapTipoDoc" class="inline-custom">
+            <select id="tipoDocSelect" onchange="tratarSeletorOutro('tipoDocSelect', 'tipoDocManual', 'wrapTipoDoc', 'Tipo de Documento / Document Type')"></select>
+          </div>
+          <input type="text" id="tipoDocManual" style="display:none;" placeholder="Tipo de documento / Document type" />
         </div>
-        <div class="field">
-          <label for="profissao">Profissão</label>
-          <input type="text" id="profissao" placeholder="Profissão" />
+        <div class="field" data-field-key="numDoc">
+          <label data-label-key="numDoc">N.º do Documento / Document Number</label>
+          <input type="text" id="numDoc" placeholder="Número / Number" />
         </div>
       </div>
 
-      <div class="field">
-        <label for="filiacao">Filiação</label>
-        <input type="text" id="filiacao" placeholder="Pai e Mãe" />
+      <div class="row">
+        <div class="field" data-field-key="validadeDoc">
+          <label data-label-key="validadeDoc">Validade do Documento / Expiry Date</label>
+          <input type="date" id="validadeDoc" />
+        </div>
+        <div class="field" data-field-key="emissaoDoc">
+          <label data-label-key="emissaoDoc">Data de Emissão (Passaporte / T. Residência) / Issue Date</label>
+          <input type="date" id="emissaoDoc" />
+        </div>
+      </div>
+
+      <div class="row" data-field-key="filiacao">
+        <div class="field">
+          <label data-label-key="pai">Filiação — Pai / Parentage — Father</label>
+          <input type="text" id="pai" placeholder="Nome do pai / Father's name" />
+        </div>
+        <div class="field">
+          <label data-label-key="mae">Filiação — Mãe / Parentage — Mother</label>
+          <input type="text" id="mae" placeholder="Nome da mãe / Mother's name" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field" data-field-key="nif">
+          <label data-label-key="nif">NIF / Tax ID</label>
+          <input type="text" id="nif" inputmode="numeric" maxlength="9" placeholder="9 dígitos / 9 digits" oninput="validarNIF()" />
+          <div id="nifMsg" class="nif-status"></div>
+        </div>
+        <div class="field" data-field-key="niss">
+          <label data-label-key="niss">N.º Segurança Social / Social Security No.</label>
+          <input type="text" id="niss" inputmode="numeric" placeholder="Sem aviso / No alert" />
+        </div>
+        <div class="field" data-field-key="utente">
+          <label data-label-key="utente">N.º de Utente / Health No.</label>
+          <input type="text" id="utente" inputmode="numeric" placeholder="Sem aviso / No alert" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field" data-field-key="profissao">
+          <label data-label-key="profissao">Profissão / Occupation</label>
+          <input type="text" id="profissao" placeholder="Profissão / Occupation" />
+        </div>
+        <div class="field" data-field-key="estadoCivil">
+          <label data-label-key="estadoCivil">Estado Civil / Marital Status</label>
+          <div id="wrapEstadoCivil" class="inline-custom">
+            <select id="estadoCivilSelect" onchange="tratarSeletorOutro('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'Estado Civil / Marital Status')"></select>
+          </div>
+          <input type="text" id="estadoCivilManual" style="display:none;" placeholder="Estado civil / Marital status" />
+        </div>
       </div>
     </div>
 
     <!-- Naturalidade -->
-    <div class="card">
-      <div class="section-title">Naturalidade</div>
-
+    <div class="card" data-field-key="naturalidade">
+      <div class="card-title"><span data-label-key="naturalidade">Naturalidade / Place of Birth</span></div>
       <div class="row">
         <div class="field">
-          <label for="tipoNaturalidade">Origem</label>
-          <select id="tipoNaturalidade" onchange="alternarOrigemNaturalidade()">
+          <label>Origem / Origin</label>
+          <select id="origemNat" onchange="alternarNaturalidade()">
             <option value="PT">Portugal (Distrito / Concelho / Freguesia)</option>
-            <option value="ESTRANGEIRO">Cidadão Estrangeiro (País)</option>
+            <option value="ESTRANGEIRO">Estrangeiro / Foreign Country</option>
           </select>
         </div>
-        <div class="field" id="campoPaisNat" style="display:none;">
-          <label for="paisNaturalidade">País de Naturalidade</label>
-          <select id="paisNaturalidade"></select>
+        <div class="field" id="boxPaisNat" style="display:none;">
+          <label>País / Country</label>
+          <select id="paisNat"></select>
         </div>
       </div>
 
-      <div id="blocoNaturalidadePT">
-        <div class="row-3">
-          <div class="field">
-            <label for="natDistrito">Distrito / Região</label>
-            <select id="natDistrito" onchange="aoMudarDistrito('nat')"></select>
+      <div id="boxNatPT" class="row-3">
+        <div class="field">
+          <label>Distrito / Região / District</label>
+          <div id="wrapNatDistrito" class="inline-custom">
+            <select id="natDistrito" onchange="aoMudarGeo('nat', 'distrito')"></select>
           </div>
-          <div class="field">
-            <label for="natConcelho">Concelho</label>
-            <select id="natConcelho" onchange="aoMudarConcelho('nat')"></select>
-          </div>
-          <div class="field">
-            <label for="natFreguesia">Freguesia</label>
-            <select id="natFreguesia" onchange="aoMudarFreguesia('nat')"></select>
-          </div>
+          <input type="text" id="natDistritoManual" style="display:none;" placeholder="Distrito / District" />
         </div>
-        <div class="field" id="natManualWrap" style="display:none;">
-          <label for="natManual">Naturalidade Manual (Outro)</label>
-          <input type="text" id="natManual" placeholder="Introduza a naturalidade manualmente..." />
+        <div class="field">
+          <label>Concelho / Municipality</label>
+          <div id="wrapNatConcelho" class="inline-custom">
+            <select id="natConcelho" onchange="aoMudarGeo('nat', 'concelho')"></select>
+          </div>
+          <input type="text" id="natConcelhoManual" style="display:none;" placeholder="Concelho / Municipality" />
+        </div>
+        <div class="field">
+          <label>Freguesia / Parish</label>
+          <div id="wrapNatFreguesia" class="inline-custom">
+            <select id="natFreguesia" onchange="aoMudarGeo('nat', 'freguesia')"></select>
+          </div>
+          <input type="text" id="natFreguesiaManual" style="display:none;" placeholder="Freguesia / Parish" />
         </div>
       </div>
     </div>
 
     <!-- Morada Completa -->
-    <div class="card">
-      <div class="section-title">Morada Completa</div>
-
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <button type="button" class="btn btn-accent" onclick="preencherMoradaGPS()">Usar GPS Atual</button>
-        <button type="button" class="btn btn-neutral" onclick="toggleMoradaManualTotal()">Outro (Texto Manual)</button>
-      </div>
-
-      <div id="blocoMoradaCascata">
-        <div class="row-3">
-          <div class="field">
-            <label for="morDistrito">Distrito / Região</label>
-            <select id="morDistrito" onchange="aoMudarDistrito('mor')"></select>
-          </div>
-          <div class="field">
-            <label for="morConcelho">Concelho</label>
-            <select id="morConcelho" onchange="aoMudarConcelho('mor')"></select>
-          </div>
-          <div class="field">
-            <label for="morFreguesia">Freguesia</label>
-            <select id="morFreguesia" onchange="aoMudarFreguesia('mor')"></select>
-          </div>
-        </div>
-        <div class="field">
-          <label for="morRuaCP">Rua, N.º, Andar e Código Postal</label>
-          <input type="text" id="morRuaCP" placeholder="Ex: Rua..., n.º..., 0000-000 Localidade" />
-        </div>
-      </div>
-
-      <div class="field" id="morManualWrap" style="display:none;">
-        <label for="morManual">Morada Manual Completa (Outro)</label>
-        <textarea id="morManual" placeholder="Introduza a morada completa manualmente..."></textarea>
-      </div>
-    </div>
-
-    <!-- Documentos e Identificadores -->
-    <div class="card">
-      <div class="section-title">Documentos e Identificadores</div>
-
-      <div class="row">
-        <div class="field">
-          <label for="numDoc">N.º do Documento de Identificação</label>
-          <input type="text" id="numDoc" placeholder="Ex: CC / Passaporte / TR" />
-        </div>
-        <div class="field">
-          <label for="validadeDoc">Validade do Documento</label>
-          <input type="date" id="validadeDoc" />
-        </div>
+    <div class="card" data-field-key="morada">
+      <div class="card-title">
+        <span data-label-key="morada">Morada Completa / Full Address</span>
+        <button type="button" class="btn btn-accent btn-sm" onclick="preencherGPS('morada')">GPS</button>
       </div>
 
       <div class="row-3">
         <div class="field">
-          <label for="nif">NIF</label>
-          <input type="text" id="nif" inputmode="numeric" maxlength="9" placeholder="9 dígitos" oninput="validarNIFUI()" />
-          <div id="nifFeedback" class="nif-feedback"></div>
+          <label>Distrito / Região / District</label>
+          <div id="wrapMorDistrito" class="inline-custom">
+            <select id="morDistrito" onchange="aoMudarGeo('mor', 'distrito')"></select>
+          </div>
+          <input type="text" id="morDistritoManual" style="display:none;" placeholder="Distrito / District" />
         </div>
         <div class="field">
-          <label for="niss">N.º Segurança Social</label>
-          <input type="text" id="niss" inputmode="numeric" placeholder="Opcional (sem aviso)" />
+          <label>Concelho / Municipality</label>
+          <div id="wrapMorConcelho" class="inline-custom">
+            <select id="morConcelho" onchange="aoMudarGeo('mor', 'concelho')"></select>
+          </div>
+          <input type="text" id="morConcelhoManual" style="display:none;" placeholder="Concelho / Municipality" />
         </div>
         <div class="field">
-          <label for="utente">N.º de Utente</label>
-          <input type="text" id="utente" inputmode="numeric" placeholder="Opcional (sem aviso)" />
+          <label>Freguesia / Parish</label>
+          <div id="wrapMorFreguesia" class="inline-custom">
+            <select id="morFreguesia" onchange="aoMudarGeo('mor', 'freguesia')"></select>
+          </div>
+          <input type="text" id="morFreguesiaManual" style="display:none;" placeholder="Freguesia / Parish" />
         </div>
       </div>
 
       <div class="field">
-        <label for="obs">Observações Adicionais</label>
-        <textarea id="obs" placeholder="Contacto, viatura, notas da ocorrência..."></textarea>
+        <label>Rua / Avenida / Street</label>
+        <input type="text" id="morRua" placeholder="Rua ou Avenida / Street" />
       </div>
 
-      <button type="button" class="btn btn-primary" onclick="tentarGravarPessoa()">Gravar Identificação</button>
+      <div class="row-3">
+        <div class="field">
+          <label>N.º Porta / Door No.</label>
+          <input type="text" id="morPorta" placeholder="N.º / No." />
+        </div>
+        <div class="field">
+          <label>Andar e Fração / Floor & Unit</label>
+          <input type="text" id="morAndar" placeholder="Ex: 2.º Esq / Floor & Unit" />
+        </div>
+        <div class="field">
+          <label>Código Postal / Postal Code</label>
+          <input type="text" id="morCP" placeholder="0000-000" />
+        </div>
+      </div>
     </div>
 
-    <!-- Ações Rápidas da Sessão -->
-    <div class="grid-2" style="margin-bottom: 14px;">
-      <button type="button" class="btn btn-success" onclick="copiarTodosRegistos()">Copiar Todos</button>
-      <button type="button" class="btn btn-danger" onclick="limparTodosRegistos()">Apagar Histórico</button>
+    <!-- Contactos e Campos Extra -->
+    <div class="card">
+      <div class="card-title">Contactos / Contacts</div>
+      <div class="row">
+        <div class="field" data-field-key="contacto1">
+          <label data-label-key="contacto1">Contacto 1 / Contact 1</label>
+          <input type="tel" id="contacto1" placeholder="Telefone / Phone 1" />
+        </div>
+        <div class="field" data-field-key="contacto2">
+          <label data-label-key="contacto2">Contacto 2 / Contact 2</label>
+          <input type="tel" id="contacto2" placeholder="Telefone / Phone 2" />
+        </div>
+      </div>
+      <div id="camposExtraContainer"></div>
     </div>
 
-    <div id="listaSessao"></div>
+    <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.98rem;" onclick="tentarGravar()">
+      Gravar Identificação / Save Identification
+    </button>
   </div>
 
-  <!-- SEPARADOR 2: HISTÓRICO POR DATAS -->
-  <div id="panelHistorico" class="tab-panel">
+  <!-- ABA 2: HISTÓRICO POR DATAS -->
+  <div id="panelHistorico" class="panel">
     <div class="card">
-      <div class="section-title">Filtrar Histórico por Data</div>
+      <div class="card-title">Filtrar por Data / Filter by Date</div>
       <div class="row">
         <div class="field">
-          <label for="filtroData">Data de Registo</label>
-          <input type="date" id="filtroData" onchange="renderizarHistorico()" />
+          <label>Data / Date</label>
+          <input type="date" id="filtroDataHist" onchange="renderizarHistorico()" />
         </div>
         <div class="field" style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn btn-neutral" onclick="limparFiltroData()">Mostrar Todas as Datas</button>
+          <button type="button" class="btn btn-neutral" onclick="limparFiltroData()">Todas as Datas / All Dates</button>
         </div>
       </div>
     </div>
-    <div id="conteudoHistorico"></div>
+    <div id="listaHistorico"></div>
   </div>
 
-  <!-- MODAL DE CAMPOS EM FALTA -->
-  <div id="modalAviso" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="modal-title">Campos por preencher na identificação</div>
-      <div class="modal-sub">Os seguintes campos encontram-se em falta (Segurança Social e Utente não geram aviso):</div>
-      <ul id="listaEmFalta" class="missing-list"></ul>
-      <div class="modal-sub"><strong>Deseja gravar a identificação sem estes dados?</strong></div>
+  <!-- ABA 3: DEFINIÇÕES -->
+  <div id="panelDefinicoes" class="panel">
+    <div class="card">
+      <div class="card-title">Adicionar Campo Extra / Add Custom Field</div>
+      <div class="row">
+        <div class="field">
+          <label>Título do Campo / Field Title (PT / EN)</label>
+          <input type="text" id="novoCampoTitulo" placeholder="Ex: Observações / Notes" />
+        </div>
+        <div class="field">
+          <label>Tipo de Caixa / Input Type</label>
+          <select id="novoCampoTipo">
+            <option value="text">Linha de Texto / Text Line</option>
+            <option value="textarea">Caixa de Texto / Text Area</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-success" onclick="adicionarCampoExtra()">+ Adicionar Campo / Add Field</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Configurar Campos / Configure Fields</div>
+      <div id="listaConfigCampos"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AVISO COM PONTOS VERMELHOS -->
+  <div id="modalFaltas" class="modal-bg">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px 0; color:#b91c1c;">Campos em Falta / Missing Fields</h3>
+      <div style="font-size:0.84rem; color:#475569;">
+        N.º Segurança Social e N.º de Utente não geram aviso. Deseja gravar sem estes dados?
+      </div>
+      <ul id="ulFaltas" class="missing-list"></ul>
       <div class="grid-2">
-        <button type="button" class="btn btn-neutral" onclick="fecharModalAviso()">Voltar e Preencher</button>
-        <button type="button" class="btn btn-success" onclick="confirmarGravacaoComFaltas()">Sim, Gravar Assim</button>
+        <button type="button" class="btn btn-neutral" onclick="fecharModalFaltas()">Voltar / Back</button>
+        <button type="button" class="btn btn-success" onclick="confirmarGravarComFaltas()">Gravar Assim / Save Anyway</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast">Copiado!</div>
+  <div id="toast" class="toast">OK</div>
 
   <script>
-    const STORAGE_KEY = 'sip_registos_v2';
-    const CONTEXT_KEY = 'sip_contexto_v2';
-    const GEO_CACHE_KEY = 'sip_geo_cache_v1';
+    const DB_REGISTOS = 'sip_db_v4';
+    const DB_CTX = 'sip_ctx_v4';
+    const DB_SETTINGS = 'sip_cfg_v4';
 
-    const DISTRITOS_PT = [
-      "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra",
-      "Évora", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre",
-      "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu",
-      "Região Autónoma dos Açores", "Região Autónoma da Madeira"
+    // Base completa de Distritos/RA, Concelhos e Freguesias/Zonas de Portugal
+    const GEO_PT = {
+      "Aveiro": {
+        "Águeda": ["Águeda e Borralha", "Barrô e Aguada de Baixo", "Belazaima do Chão, Castanheira do Vouga e Agadão", "Fermentelos", "Macinhata do Vouga", "Óis do Bairro", "Recardães e Espinhel", "Travassô e Óis da Ribeira", "Trofa, Segadães e Lamas do Vouga", "Valongo do Vouga"],
+        "Albergaria-a-Velha": ["Albergaria-a-Velha e Valmaior", "Angeja", "Branca", "Ribeira de Fráguas", "São João de Loure e Frossos"],
+        "Anadia": ["Amoreira da Gândara, Paredes do Bairro e Ancas", "Arcos e Mogofores", "Avelãs de Caminho", "Avelãs de Cima", "Moita", "Sangalhos", "São Lourenço do Bairro", "Tamengos", "Vila Nova de Monsarros", "Vilarinho do Bairro"],
+        "Arouca": ["Alvarenga", "Arouca e Burgo", "Cabreiros e Albergaria da Serra", "Canelas e Espiunca", "Chave", "Covelo de Paivó e Janarde", "Escariz", "Fermedo", "Mansores", "Moldes", "Rossas", "Santa Eulália", "São Miguel do Mato", "Tropeço", "Urrô", "Várzea"],
+        "Aveiro": ["Aradas", "Cacia", "Eixo e Eirol", "Esgueira", "Glória e Vera Cruz", "Oliveirinha", "Requeixo, Nossa Senhora de Fátima e Nariz", "Santa Joana", "São Bernardo", "São Jacinto"],
+        "Castelo de Paiva": ["Fornos", "Paraíso", "Pedorido", "Raiva, Pedorido e Paraíso", "Real", "Santa Maria de Sardoura", "São Martinho de Sardoura", "Sobrado"],
+        "Espinho": ["Anta", "Espinho", "Guetim", "Paramos", "Silvalde"],
+        "Estarreja": ["Avanca", "Beduído e Veiros", "Canelas e Fermelã", "Pardilhó", "Salreu"],
+        "Santa Maria da Feira": ["Argoncilhe", "Arrifana", "Caldas de São Jorge e Pigeiros", "Canedo, Vale e Vila Maior", "Escapães", "Fiães", "Fornos", "Guetim", "Lobão, Gião, Louredo e Guisande", "Lourosa", "Milheirós de Poiares", "Mozelos", "Nogueira da Regedoura", "Paços de Brandão", "Rio Meão", "Romariz", "Sanfins", "Santa Maria da Feira, Travanca, Sanfins e Espargo", "São João de Ver", "São Paio de Oleiros", "Souto", "Vale"],
+        "Ílhavo": ["Gafanha da Encarnação", "Gafanha da Nazaré", "Gafanha do Carmo", "Ílhavo (São Salvador)"],
+        "Mealhada": ["Barcouço", "Casal Comba", "Luso", "Mealhada, Ventosa do Bairro e Antes", "Pampilhosa", "Vacariça"],
+        "Murtosa": ["Bunheiro", "Monte", "Murtosa", "Torreira"],
+        "Oliveira de Azeméis": ["Carregosa", "Cesar", "Fajões", "Ferreira de Aves", "Loureiro", "Macieira de Cambra", "Oliveira de Azeméis, Santiago de Riba-Ul, Ul, Macinhata da Seixa e Madail", "Ossela", "Pinheiro da Bemposta, Travanca e Palmaz", "São Martinho da Gândara", "São Roque", "Vila de Cucujães"],
+        "Oliveira do Bairro": ["Bustelo", "Oiã", "Oliveira do Bairro", "Palhaça"],
+        "Ovar": ["Cortegaça", "Esmoriz", "Maceda", "Ovar, São João, Arada e São Vicente de Pereira Jusã", "Válega"],
+        "São João da Madeira": ["São João da Madeira"],
+        "Sever do Vouga": ["Cedrim e Paradela", "Couto de Esteves", "Pessegueiro do Vouga", "Rocas do Vouga", "Sever do Vouga", "Silva Escura e Dornelas", "Talhadas"],
+        "Vagos": ["Calvão", "Covão do Lobo", "Fonte de Angeão e Covão do Lobo", "Gafanha da Boa Hora", "Ouca", "Ponte de Vagos e Santa Catarina", "Santo André de Vagos", "Soza", "Vagos e Santo António"],
+        "Vale de Cambra": ["Arões", "Cepelos", "Junqueira", "Macieira de Alcoba", "Roge", "São Pedro de Castelões", "Vila Chã, Codal e Vila Cova de Perrinho"]
+      },
+      "Beja": {
+        "Aljustrel": ["Aljustrel e Rio de Moinhos", "Ervidel", "Messejana", "São João de Negrilhos"],
+        "Almodôvar": ["Almodôvar e Graça dos Padrões", "Gomes Aires", "Rosário", "Santa Clara-a-Nova e Gomes Aires", "Santa Cruz", "São Barnabé", "Senhora da Graça de Padrões"],
+        "Barrancos": ["Barrancos"],
+        "Beja": ["Baleizão", "Beja (Salvador e Santa Maria da Feira)", "Berbedo", "Cabeça Gorda", "Mombeja", "Nossa Senhora das Neves", "Quintos", "Salvada e Cabeça Gorda", "Santa Clara de Louredo", "Santiago Maior e São João Baptista", "São Brissos", "São Matias", "Trigaches e São Brissos"],
+        "Castro Verde": ["Castro Verde e Casével", "Entradas", "Santa Bárbara de Padrões", "São Marcos da Ataboeira"],
+        "Cuba": ["Cuba", "Faro do Alentejo", "Vila Alva", "Vila Ruiva"],
+        "Ferreira do Alentejo": ["Alfundão e Peroguarda", "Ferreira do Alentejo e Canhestros", "Figueira dos Cavaleiros", "Odivelas"],
+        "Mértola": ["Alcaria Ruiva", "Corte do Pinto", "Espírito Santo", "Mértola", "Santana de Cambas", "São João dos Caldeireiros", "São Miguel do Pinheiro, São Pedro de Solis e São Sebastião dos Carros"],
+        "Moura": ["Amareleja", "Moura (Santo Agostinho e São João Baptista) e Santo Amador", "Póvoa de São Miguel", "Safara e Santo Aleixo da Restauração", "Sobral da Adiça"],
+        "Odemira": ["Boavista dos Pinheiros", "Colos", "Longueira/Almograve", "Luzianes-Gare", "Relíquias", "Sabóia", "Santa Clara-a-Velha", "São Luís", "São Martinho das Amoreiras", "São Salvador e Santa Maria", "São Teotónio", "Vale de Santiago", "Vila Nova de Milfontes"],
+        "Ourique": ["Garvão e Santa Luzia", "Ourique", "Panoias e Conceição", "Santana da Serra"],
+        "Serpa": ["Brinches", "Pias", "Serpa (Salvador e Santa Maria)", "Vale de Vargo e Vila Verde de Ficalho", "Vila Nova de São Bento e Vale de Vargo"],
+        "Vidigueira": ["Pedrógão", "Selmes", "Vidigueira", "Vila de Frades"]
+      },
+      "Braga": {
+        "Amares": ["Amares e Figueiredo", "Barreiros", "Bico", "Caires", "Caldelas, Sequeiros e Paranhos", "Dornelas", "Ferreiros, Prozelo e Besteiros", "Fiscal", "Goães", "Lago", "Portela, Extremo e Toro", "Rendufe", "Santa Maria do Bouro", "Santa Marta do Bouro", "Seramil", "Vilela"],
+        "Barcelos": ["Abade de Neiva", "Aborim", "Adães", "Aguiar", "Airó", "Aldreu", "Alvelos", "Arcozelo", "Areias", "Areias de Vilar e Encourados", "Balugães", "Barcelinhos", "Barcelos, Vila Boa e Vila Frescainha (São Martinho e São Pedro)", "Barqueiros", "Cambeses", "Campo e Tamel (São Pedro Fins)", "Carapeços", "Carreira e Fonte Coberta", "Carvalhal", "Carvalhas", "Chorente, Góios, Courel, Pedra Furada e Gueral", "Cossourado", "Cristelo", "Durrães e Tregosa", "Fornelos", "Fragoso", "Gilmonde", "Lama", "Lijó", "Macieira de Rates", "Manhente", "Martim", "Midões", "Milhazes, Vilar de Figos e Faria", "Monte de Fralães", "Moure", "Negreiros", "Oliveira", "Palme", "Panque", "Paradela", "Pedra Furada", "Pereira", "Perelhal", "Pousa", "Quintiães e Aguiar", "Remelhe", "Rio Covo (Santa Eugénia)", "Roriz", "Sequeade e Bastuço (São João e Santo Estêvão)", "Silva", "Silveiros", "Tamel (Santa Leocádia) e Vilar do Monte", "Tamel (São Veríssimo)", "Tregosa", "Ucha", "Várzea", "Viatodos", "Vila Cova e Feitos", "Vila Seca", "Vilar de Figos", "Vilar do Monte"],
+        "Braga": ["Adaúfe", "Arentim e Cunha", "Braga (Maximinos, Sé e Cividade)", "Braga (São José de São Lázaro e São João do Souto)", "Braga (São Vicente)", "Cabreiros e Passos (São Julião)", "Celeirós, Aveleda e Vimieiro", "Crespos e Pousada", "Escudeiros e Penso (Santo Estêvão e São Vicente)", "Espinho", "Esporões", "Este (São Pedro e São Mamede)", "Ferreiros e Gondizalves", "Figueiredo", "Gualtar", "Guisande e Oliveira (São Pedro)", "Lamas", "Lomar e Arcos", "Merelim (São Paio), Panoias e Parada de Tibães", "Merelim (São Pedro) e Frossos", "Messejana", "Miragaia, São Pedro de Oliveira e Monte (São Mamede)", "Morreira e Trandeiras", "Navarra", "Nogueira, Fraião e Lamaçães", "Nogueiró e Tenões", "Padim da Graça", "Palmeira", "Pedralva", "Priscos", "Real, Dume e Semelhe", "Ruilhe", "Santa Lucrécia de Algeriz e Navarra", "São João do Souto", "São Victor", "Sequeira", "Sobreposta", "Tadim", "Tebosa", "Tenões", "Trandeiras", "Vilaça e Fradelos"],
+        "Cabeceiras de Basto": ["Abadim", "Alvite e Passos", "Arco de Baúlhe e Vila Nune", "Arosa", "Basto", "Bucos", "Cabeceiras de Basto", "Cavez", "Faia", "Gondarém", "Molares", "Outeiro", "Painzela", "Passos", "Pedraça", "Refojos de Basto, Outeiro e Painzela", "Rio Douro", "São Nicolau", "Vila Nune"],
+        "Celorico de Basto": ["Agilde", "Arnóia", "Basto (São Clemente)", "Britelo, Gémeos e Ourilhe", "Caçarilhe e Infesta", "Canedo de Basto e Corgo", "Carvalho e Basto (Santa Tecla)", "Codeçoso", "Fervença", "Moreira do Castelo", "Ourilhe", "Rego", "Ribas", "Vale de Bouro"],
+        "Esposende": ["Antas", "Apúlia e Fão", "Belinho e Mar", "Curvos", "Esposende, Marinhas e Gandra", "Fão", "Fonte Boa e Rio Tovo", "Forjães", "Gandra", "Gemeses", "Marinhas", "Palmeira de Faro e Curvos", "Rio Tovo", "Vila Chã"],
+        "Fafe": ["Aboim, Felgueiras, Gontim e Pedraído", "Agrela e Serafão", "Antime", "Ardegão, Arnozela e Seidões", "Armil", "Estorãos", "Fafe", "Fareja", "Felgueiras", "Fornelos", "Freitas e Vila Cova", "Golães", "Gontim", "Medelo", "Monte e Queimadela", "Moreira do Rei e Várzea Cova", "Pedraído", "Queimadela", "Quinchães", "Rebordões", "Regadas", "Revelhe", "Ribeiros", "São Gens", "Seidões", "Serafão", "Silvares (São Clemente)", "Silvares (São Martinho)", "Travassós", "Várzea Cova", "Vila Cova"],
+        "Guimarães": ["Abação e Gémeos", "Airão Santa Maria, Airão São João e Vermil", "Aldão", "Arosa e Castelões", "Atães e Rendufe", "Azurém", "Balazar", "Barco", "Briteiros Santo Estêvão e Donim", "Briteiros São Salvador e Santa Leocádia", "Caldelas", "Candoso (São Martinho)", "Candoso (São Tiago) e Mascotelos", "Castelões", "Conde e Gandarela", "Costa", "Creixomil", "Donim", "Fermentões", "Gonça", "Gondar", "Guardizela", "Infantas", "Leitões, Oleiros e Figueiredo", "Longos", "Lordelo", "Mascotelos", "Mesão Frio", "Moreira de Cónegos", "Nespereira", "Oliveira, São Paio e São Sebastião", "Pencelo", "Pinheiro", "Polvoreira", "Ponte", "Rendufe", "Ribbonote", "Sande (São Clemente)", "Sande (São Lourenço e Balazar)", "Sande (São Martinho)", "Sande Vila Nova e São Paio", "São Faustino", "São João Batista de Airão", "São Sebastião", "São Torcato", "Selho (São Cristóvão)", "Selho (São Jorge)", "Selho São Lourenço e Gominhães", "Serzedelo", "Serzedo e Calvos", "Silvares", "Souto (Santa Maria)", "Souto (São Salvador)", "Tabuadelo e São Faustino", "Urgezes", "Vermil", "Vila Nova de Sande"],
+        "Póvoa de Lanhoso": ["Águas Santas e Fornelos", "Ajude, Carrazedo e Vilela", "Brunhais", "Campos e Louredo", "Covelas", "Esperança e Brunhais", "Ferreiros", "Fonte Arcada e Oliveira", "Fornelos", "Frades", "Galegos", "Garfe", "Geraz do Minho", "Lanhoso", "Louredo", "Monsul", "Mouriz", "Oliveira", "Póvoa de Lanhoso (Nossa Senhora do Amparo)", "Rendufinho", "Santo Emilião", "São João de Rei", "Serzedelo", "Sobradelo da Goma", "Taíde", "Travassos", "Verim, Friande e Ajude", "Vilela"],
+        "Terras de Bouro": ["Balança", "Campo do Gerês", "Carvalheira", "Chamoim e Vilar", "Chorense e Monte", "Cibões e Brufe", "Covide", "Gondoriz", "Moimenta", "Ribeira", "Rio Caldo", "Souto", "Valdosende", "Vilar da Veiga"],
+        "Vieira do Minho": ["Anissó e Soutelo", "Anjos e Vilar do Chão", "Campos e Paradela", "Caniçada e Soengas", "Cantelães", "Eira Vedra", "Guilhofrei", "Louredo", "Mosteiro", "Parada de Bouro", "Pinheiro", "Rossas", "Ruivães e Campos", "Salamonde", "Soengas", "Soutelo", "Tabuaças", "Ventosa e Cova", "Vieira do Minho", "Vilar do Chão"],
+        "Vila Nova de Famalicão": ["Antas e Abade de Vermoim", "Arnoso (Santa Maria e Santa Eulália) e Sezures", "Avidos e Lagoa", "Bairro", "Brufe", "Carreira e Bente", "Castelões", "Cruz", "Delães", "Esmeriz e Cabeçudos", "Fradelos", "Gavião", "Gondifelos, Cavalões e Outiz", "Joane", "Landim", "Lemenhe, Mouquim e Jesufrei", "Louro", "Lousado", "Mogege", "Nine", "Oliveira (Santa Maria)", "Oliveira (São Mateus)", "Pedome", "Portela", "Pousada de Saramagos", "Requião", "Riba de Ave", "Ribeirão", "Ruivães e Novais", "Seide", "Vale (São Cosme), Telhado e Portela", "Vale (São Martinho)", "Vermoim", "Vila Nova de Famalicão e Calendário", "Vilarinho das Cambas"]
+      },
+      "Bragança": {
+        "Alfândega da Fé": ["Alfândega da Fé", "Agrobom, Saldonha e Vale Pereiro", "Cerejais", "Eucísia, Gouveia e Várzea", "Ferradosa e Sendim da Serra", "Gebelim e Soeima", "Parada e Sendim da Ribeira", "Pombal e Vales", "Sambade", "Vales", "Vale Pereiro", "Vilarelhos"],
+        "Bragança": ["Alfaião", "Aveleda e Rio de Onor", "Babe", "Baçal", "Bragança (Sé, Santa Maria e Meixedo)", "Carragosa", "Castrelos e Carrazedo", "Castro de Avelãs", "Coelhoso", "Donai", "Espinhosela", "Faílde", "França", "Gimonde", "Gondesende", "Gostei", "Grijó de Parada", "Izeda, Calvelhe e Paradinha Nova", "Macedo do Mato", "Meixedo", "Milhão e Murça", "Mós", "Nogueira", "Outeiro", "Parada", "Paradinha Nova", "Parâmio", "Pinela", "Quintanilha", "Quintela de Lampaças", "Rabal", "Rebordainhos e Pombares", "Rebordãos", "Rio Frio e Milhão", "Rio de Onor", "Salsas", "Samil", "Santa Comba de Rossas", "São Julião de Palácios e Deilão", "São Pedro de Sarracenos", "Sendas", "Serapicos", "Sortes", "Zoio"],
+        "Carrazeda de Ansiães": ["Amedo", "Beira Grande e Selores", "Belver", "Carrazeda de Ansiães", "Castanheiro do Norte e Ribalonga", "Fonte Longa", "Lavandeira, Beira Grande e Selores", "Linhares", "Marzagão", "Mogo de Malta", "Parambos", "Pereiros", "Pinhal do Norte", "Pombal", "Ribalonga", "Seixo de Ansiães", "Selores", "Vilarinho da Castanheira"],
+        "Freixo de Espada à Cinta": ["Freixo de Espada à Cinta e Mazouco", "Lagoaça e Fornos", "Ligares", "Poiares"],
+        "Macedo de Cavaleiros": ["Ala e Vilarinho do Monte", "Amendoeira", "Arcas", "Bornes e Burga", "Carrapatas", "Castelãos", "Chacim", "Cortiços", "Corujas", "Edroso", "Espadanedo, Edroso, Murçós e Soutelo Mourisco", "Ferreira", "Grijó", "Lagoa", "Lamalonga", "Lamas", "Lombo", "Macedo de Cavaleiros", "Morais", "Murçós", "Olmos", "Peredo", "Podence e Santa Combinha", "Salselas", "Santa Combinha", "Sezulfe", "Soutelo Mourisco", "Talhas", "Talhinhas", "Vale Benfeito", "Vale da Porca", "Vale de Prados", "Vilar do Monte", "Vilarinho de Agrochão", "Vilarinho do Monte", "Vinhas"],
+        "Miranda do Douro": ["Constantim e Cicouro", "Duas Igrejas", "Genísio", "Ifanes e Paradela", "Malhadas", "Miranda do Douro", "Palaçoulo", "Picote", "Póvoa", "Sendim e Atenor", "Silva e Águas Vivas", "Vila Chã de Braciosa"],
+        "Mirandela": ["Abambres", "Abreiro", "Aguieiras", "Alvites", "Avantos e Romeu", "Avidagos", "Barcel, Marmelos e Valverde da Gestosa", "Bouça", "Cabanelas", "Carvalhais", "Cedães", "Cobro", "Fradizela", "Franco e Bracela", "Frechas", "Lamas de Orelhão", "Mascarenhas", "Mirandela", "Múrias", "Navalho", "Passos", "Pereira", "Romeu", "São Pedro Velho", "São Salvador", "Suçães", "Torre de Dona Chama", "Vale de Asnes", "Vale de Gouvinhas", "Vale de Salgueiro", "Vale do Telhas", "Valverde da Gestosa", "Vila Boa", "Vila Verde"],
+        "Mogadouro": ["Azinhoso", "Bemposta", "Brunhozinho, Castanheira e Sanhoane", "Castelo Branco", "Castro Vicente", "Meirinhos", "Mogadouro, Valverde, Vilar de Rei e Brunhoso", "Paradela", "Penas Roias", "Peredo da Bemposta", "Remondes e Soutelo", "Saldanha", "Sanhoane", "São Martinho do Peso", "Soutelo", "Tó", "Travanca", "Urrós", "Vale da Madre", "Vale de Porco", "Vila de Ala", "Vilar de Rei", "Vilarinho dos Galegos e Ventozelo"],
+        "Torre de Moncorvo": ["Açoreira", "Adeganha e Cardanha", "Cabeça Boa", "Cardanha", "Carviçais", "Castedo", "Felgar e Souto da Velha", "Horta da Vilariça", "Larinho", "Lousa", "Maçores", "Mós", "Peredo dos Castelhanos", "Souto da Velha", "Torre de Moncorvo", "Urros"],
+        "Vila Flor": ["Assares e Lodões", "Benlhevai", "Candoso e Carvalho de Egas", "Carvalho de Egas", "Lodões", "Mourão", "Nabo", "Roios", "Samões", "Sampaio", "Santa Comba da Vilariça", "Seixo de Manhoses", "Trindade", "Vale Frechoso", "Vila Flor e Nabo", "Vilas Boas"],
+        "Vimioso": ["Algoso, Campo de Víboras e Uva", "Angueira", "Argozelo", "Avelanoso", "Caçarelhos", "Campo de Víboras", "Carção", "Matela", "Pinelo", "Santulhão", "Uva", "Vale de Frades e Avelanoso", "Vilar Seco", "Vimioso"]
+      },
+      "Castelo Branco": {
+        "Belmonte": ["Belmonte e Colmeal da Torre", "Caria", "Colmeal da Torre", "Inguias", "Maçaínhas"],
+        "Castelo Branco": ["Alcains", "Almaceda", "Benquerenças", "Castelo Branco", "Cebolais de Cima e Retaxo", "Escalos de Baixo e Mata", "Escalos de Cima e Casal da Franja", "Freixial e Juncal do Campo", "Lardosa", "Louriçal do Campo", "Malpica do Tejo", "Monforte da Beira", "Ninho do Açor e Sobral do Campo", "Póvoa de Rio de Moinhos e Cafede", "Retaxo", "Salgueiro do Campo", "Santo André das Tojeiras", "São Vicente da Beira", "Sarzedas", "Sobral do Campo", "Tinalhas"],
+        "Covilhã": ["Aldeia de São Francisco de Assis", "Barco e Coutada", "Boidobra", "Canhoso", "Cantagalo", "Casegas e Ourondo", "Cortes do Meio", "Coutada", "Dominguizo", "Erada", "Ferro", "Fornos", "Ilhavo", "Orjais", "Ourondo", "Paul", "Peraboa", "Peso e Vales do Rio", "São Jorge da Beira", "Sobral de São Miguel", "Teixoso e Sarzedo", "Tortosendo", "Unhais da Serra", "Vale Formoso e Aldeia do Souto", "Vales do Rio", "Verdelhos", "Vila do Carvalho"],
+        "Fundão": ["Alcaide", "Alcaria", "Alcongosta", "Aldeia de Joanes e Aldeia Nova do Cabo", "Aldeia Nova do Cabo", "Alpedrinha", "Atalaia do Campo e Lavacolhos", "Barroca", "Bogas de Baixo", "Bogas de Cima", "Capinha", "Castelejo", "Castelo Novo", "Enxames", "Escarrigo", "Fatela", "Fundão, Gonçalves, Janeiro de Cima e Vale de Prazeres", "Gonçalves", "Janeiro de Cima e Bogas de Baixo", "Lavacolhos", "Mata da Rainha", "Orca", "Pero Viseu", "Póvoa de Atalaia e Atalaia do Campo", "Silvares", "Soalheira", "Souto da Casa", "Telhado", "Três Povos", "Vale de Prazeres", "Valverde"],
+        "Idanha-a-Nova": ["Aldeia de Santa Margarida", "Idanha-a-Nova e Alcafozes", "Ladoeiro", "Medelim", "Monfortinho e Salvaterra do Extremo", "Monsanto e Idanha-a-Velha", "Oledo", "Penha Garcia", "Proença-a-Velha", "Rosmaninhal", "Salvaterra do Extremo", "São Miguel de Acha", "Toulões", "Zebreira"],
+        "Oleiro": ["Álvaro", "Amieira", "Cambas", "Estreito - Vilar Barroco", "Isna", "Madeirã", "Mosteiro", "Oleiro", "Orvalho", "Sarnadas de São Simão", "Sobral", "Vilar Barroco"],
+        "Penamacor": ["Águas", "Aldeia do Bispo, Águas e Aldeia de João Pires", "Aldeia de João Pires", "Aranhas", "Bemposta", "Meimão", "Meimoa", "Pedrógão de São Pedro e Bemposta", "Penamacor", "Salvador", "Vale da Senhora da Póvoa"],
+        "Proença-a-Nova": ["Montes da Senhora", "Proença-a-Nova e Peral", "São Pedro do Esteval", "Sobreira Formosa e Alvito da Beira"],
+        "Sertã": ["Cabeçudo", "Carvalhal", "Castelo", "Cernache do Bonjardim, Nesperal e Palhais", "Cumeeira", "Ermida e Figueiredo", "Figueiredo", "Marmeleiro", "Nesperal", "Palhais", "Pedrógão Pequeno", "Sertã", "Troviscal", "Várzea dos Cavaleiros"],
+        "Vila de Rei": ["Fundada", "São João do Peso", "Vila de Rei"],
+        "Vila Velha de Ródão": ["Fratel", "Perais", "Sarnadas de Ródão", "Vila Velha de Ródão"]
+      },
+      "Coimbra": {
+        "Arganil": ["Anceriz", "Arganil", "Barril de Alva", "Benfeita", "Celavisa", "Cepos", "Cerdeira e Moura da Serra", "Coja e Barril de Alva", "Folques", "Moura da Serra", "Piódão", "Pomares", "Pombeiro da Beira", "São Martinho da Cortiça", "Sarzedo", "Secarias", "Teixeira", "Vila Cova de Alva e Anseriz"],
+        "Cantanhede": ["Ançã", "Bolho", "Cadima", "Cantanhede e Pocariça", "Covões e Camarneira", "Febres", "Murtede", "Ourentã", "Outil", "Pocariça", "Portunhos", "Sanguinheira", "São Caetano", "Sepins e Bolho", "Tocha", "Vilamar e Corticeiro de Cima"],
+        "Coimbra": ["Almalaguês", "Antuzede e Vil de Matos", "Assafarge e Antanhol", "Brasfemes", "Castelo Viegas", "Ceira", "Cernache", "Coimbra (Sé Nova, Santa Cruz, Almedina e São Bartolomeu)", "Eiras e São Paulo de Frades", "Lamassares", "Lorvão", "São Martinho de Árvore e Lamarosa", "São Martinho do Bispo e Ribeira de Frades", "São Paulo de Frades", "São Silvestre", "Souselas e Botão", "Taveiro, Ameal e Arzila", "Torres do Mondego", "Vil de Matos"],
+        "Condeixa-a-Nova": ["Anobra", "Belide", "Condeixa-a-Nova e Condeixa-a-Velha", "Condeixa-a-Velha", "Ega", "Furadouro", "Sebal e Belide", "Vila Seca e Bemfeito", "Zambujal"],
+        "Figueira da Foz": ["Alhadas", "Alqueidão", "Bom Sucesso", "Buarcos e São Julião", "Ferreira-a-Nova", "Lavs", "Maiorca", "Marinha das Ondas", "Moinhos da Gandra", "Paião", "Quiaios", "São Pedro", "Tavarede", "Vila Verde"],
+        "Góis": ["Alvares", "Cadafaz e Colmeal", "Colmeal", "Góis", "Vila Nova do Ceira"],
+        "Lousã": ["Foz de Arouce e Casal de Ermio", "Gândaras", "Lousã e Vilarinho", "Serpins", "Vilarinho"],
+        "Mira": ["Carapelhos", "Mira", "Praia de Mira", "Seixo"],
+        "Miranda do Corvo": ["Lamas", "Miranda do Corvo", "Semide e Rio Vide", "Vila Nova"],
+        "Montemor-o-Velho": ["Abrunheira", "Arazede", "Carapinheira", "Ereira", "Gatões", "Liceia", "Meãs do Campo", "Montemor-o-Velho e Gatões", "Pereira", "Santo Varão", "Seixo de Gatões", "Tentúgal", "Vila Nova da Barca"],
+        "Oliveira do Hospital": ["Aldeia das Dez", "Alvoco das Várzeas", "Avô", "Bobadela", "Ervedal e Vila Franca da Beira", "Lagares da Beira", "Lagos da Beira", "Lourosa", "Meruge", "Nogueira do Cravo", "Oliveira do Hospital e São Paio de Gramaços", "Penalva de Alva", "Santa Ovaia e Vila Pouca da Beira", "São Gião", "São Paio de Gramaços", "São Sebastião da Feira", "Seixo da Beira", "Travancinha", "Vila Franca da Beira", "Vila Pouca da Beira"],
+        "Pampilhosa da Serra": ["Cabril", "Dornelas do Zêzere", "Fajão e Vidual", "Janeiro de Baixo", "Machio", "Pampilhosa da Serra", "Pessegueiro", "Portela do Fojo - Machio", "Unhais-o-Velho", "Vidual"],
+        "Penacova": ["Carvalho", "Figueira de Lorvão", "Friúmes e Paradela", "Oliveira do Mondego e Travanca do Mondego", "Penacova", "São Paio de Mondego", "São Pedro de Alva e São Paio de Mondego", "Travanca do Mondego"],
+        "Penela": ["Cumeeira", "Espinhal", "Penela (Santa Eufémia e São Miguel)", "Podentes", "Rabaçal", "São Miguel"],
+        "Soure": ["Alfarelos", "Brunhós", "Degracias e Pombalinho", "Figueiró do Campo", "Gesteira e Brunhós", "Granja do Ulmeiro", "Pombalinho", "Samuel", "Soure", "Tapéus", "Vila Nova de Anços", "Vinha da Rainha"],
+        "Tábua": ["Ázere e Covelo", "Candosa", "Covas e Vila Nova de Oliveirinha", "Espariz e Sinde", "Meda de Mouros", "Midões", "Mouronho", "Pinheiro de Coja e Meda de Mouros", "Póvoa de Midões", "São João da Boa Vista", "Sinde", "Tábua", "Vila Nova de Oliveirinha"]
+      },
+      "Évora": {
+        "Alandroal": ["Alandroal (Nossa Senhora da Conceição), São Brás dos Matos (Mina do Bugalho) e Juromenha", "Capelins (Santo António)", "Juromenha", "Santiago Maior", "Terena (São Pedro)"],
+        "Arraiolos": ["Arraiolos", "Igrejinha", "Matriz", "Sabugueiro", "São Gregório e Santa Justa", "São Pedro da Gafeira", "Vale de Pereiro", "Vimieiro"],
+        "Borba": ["Borba (Matriz)", "Borba (São Bartolomeu)", "Orada", "Rio de Moinhos"],
+        "Estremoz": ["Arcos", "Estremoz (Santa Maria e Santo André)", "Évora Monte (Santa Maria)", "Glória", "Santo Estêvão", "São Bento do Ameixial", "São Bento do Cortiço e São João Baptista", "São Domingos de Ana Loura", "São Lourenço de Mamporcão", "Veiros"],
+        "Évora": ["Bacelo e Senhora da Saúde", "Canaviais", "Évora (São Mamede, Sé, São Pedro e Santo Antão)", "Horta das Figueiras", "Malagueira e Horta das Figueiras", "Nossa Senhora da Boa Fé", "Nossa Senhora da Graça do Divor", "Nossa Senhora da Tourega e Nossa Senhora de Guadalupe", "Senhora da Saúde", "São Bento do Mato", "São Manços e São Vicente do Pigeiro", "São Miguel de Machede", "São Sebastião da Giesteira e Nossa Senhora da Boa Fé", "Torre de Coelheiros"],
+        "Montemor-o-Novo": ["Cabrela", "Cortiçadas de Lavre e Lavre", "Fornos de Godinho", "Lavre", "Nossa Senhora da Vila, Nossa Senhora do Bispo e Silveiras", "Santiago do Escoural", "São Cristóvão", "Silveiras"],
+        "Mora": ["Brotas", "Cabeção", "Mora", "Pavia"],
+        "Mourão": ["Granja", "Luz", "Mourão"],
+        "Portel": ["Alqueva", "Amieira e Alqueva", "Monte do Trigo", "Oriola", "Portel", "Santana", "São Bartolomeu do Outeiro e Oriola", "Vera Cruz"],
+        "Redondo": ["Montoito", "Redondo", "Santa Suzana"],
+        "Reguengos de Monsaraz": ["Campinho", "Corval", "Monsaraz", "Portocarreiro", "Reguengos de Monsaraz"],
+        "Vendas Novas": ["Landeira", "Vendas Novas"],
+        "Viana do Alentejo": ["Aguiar", "Alcáçovas", "Viana do Alentejo"],
+        "Vila Viçosa": ["Bencatel", "Ciladas", "Nossa Senhora da Conceição e São Bartolomeu", "Pardais"]
+      },
+      "Faro": {
+        "Albufeira": ["Albufeira e Olhos de Água", "Ferreiras", "Guia", "Olhos de Água", "Paderne"],
+        "Alcoutim": ["Alcoutim e Pereiro", "Martim Longo", "Pereiro", "Vaqueiros"],
+        "Aljezur": ["Aljezur", "Bordeira", "Odeceixe", "Rogil"],
+        "Castro Marim": ["Altura", "Azinhal", "Castro Marim", "Odeleite"],
+        "Faro": ["Conceição e Estoi", "Estoi", "Faro (Sé e São Pedro)", "Montenegro", "Santa Bárbara de Nexe"],
+        "Lagoa": ["Carvoeiro", "Estômbar e Parchal", "Ferragudo", "Lagoa e Carvoeiro", "Parchal", "Porches"],
+        "Lagos": ["Barão de São João", "Bensafrim e Barão de São João", "Luz", "Odiáxere", "São Gonçalo de Lagos"],
+        "Loulé": ["Almancil", "Alte", "Ameixial", "Benafim", "Boliqueime", "Loulé (São Clemente)", "Loulé (São Sebastião)", "Quarteira", "Querença, Tôr e Benafim", "Salir", "São Brás de Alportel", "Tôr"],
+        "Monchique": ["Alferce", "Marmelete", "Monchique"],
+        "Olhão": ["Fuzeta", "Moncarapacho e Fuzeta", "Olhão", "Pechão", "Quelfes"],
+        "Portimão": ["Alvor", "Mexilhoeira Grande", "Portimão"],
+        "São Brás de Alportel": ["São Brás de Alportel"],
+        "Silves": ["Alcantarilha e Pêra", "Algoz e Tunes", "Armação de Pêra", "Messines", "Pêra", "São Bartolomeu de Messines", "São Marcos da Serra", "Silves", "Tunes"],
+        "Tavira": ["Cabanas de Tavira", "Cachopo", "Conceição e Cabanas de Tavira", "Luz de Tavira e Santo Estêvão", "Santa Catarina da Fonte do Bispo", "Santa Luzia", "Santo Estêvão", "Tavira (Santa Maria e Santiago)"],
+        "Vila do Bispo": ["Barão de São Miguel", "Budens", "Raposeira", "Sagres", "Vila do Bispo e Raposeira"],
+        "Vila Real de Santo António": ["Monte Gordo", "Vila Nova de Cacela", "Vila Real de Santo António"]
+      },
+      "Guarda": {
+        "Aguiar da Beira": ["Aguiar da Beira e Coruche", "Carapito", "Cortiçada", "Dornelas", "Eirado", "Forninhos", "Pena Verde", "Pinheiro", "Sequeiros e Gradiz", "Souto de Aguiar da Beira e Valverde"],
+        "Almeida": ["Almeida", "Amoreira, Parada e Cabreira", "Azinhal", "Castelo Bom", "Castelo Mendo, Ade, Monteperobolso e Mesquitela", "Freineda", "Freixo", "Junça e Naves", "Leomil", "Malhada Sorda", "Malpartida", "Miuzela e Porto de Ovelha", "Nave de Haver", "Parada", "Peça", "Porto de Ovelha", "São Pedro de Rio Seco", "Senhora da Graça", "Vale da Mula", "Vale de Coelha", "Vilar Formoso"],
+        "Celorico da Beira": ["Açores e Velosa", "Baraçal", "Carrapichana", "Celorico (São Pedro e Santa Maria) e Vale de Azares", "Cortiçô da Serra, Lageosa e Forno Telheiro", "Forno Telheiro", "Lageosa e Aldeia do Bispo", "Linhares", "Maçal do Chão", "Mesquitela", "Minhocal", "Prados", "Rapa e Cadafaz", "Salgueirais", "Vale de Azares", "Velosa", "Videmonio"],
+        "Figueira de Castelo Rodrigo": ["Algodres, Vale de Afonsinho e Vilar de Amargo", "Almofala", "Castelo Rodrigo", "Cinco Vilas (Castelo Rodrigo)", "Colmeal", "Escalhão", "Escarigo", "Figueira de Castelo Rodrigo", "Freixeda do Torrão, Quintã de Pêros Martins e Penha de Águia", "Mata de Lobos", "Penha de Águia", "Quintã de Pêros Martins", "Reigada", "Vale de Afonsinho", "Vermiosa", "Vilar de Amargo", "Vilar Torpim"],
+        "Fornos de Algodres": ["Algodres", "Casal Branco", "Cortiçô e Vila Chã", "Figueiró da Granja", "Fornos de Algodres", "Infias", "Juncais, Vila Ruiva e Vila Soeiro do Chão", "Matança", "Muxagata", "Queiriz", "Sobral Pichorro e Fuinhas", "Vila Chã", "Vila Ruiva", "Vila Soeiro do Chão"],
+        "Guarda": ["Adão", "Albardo", "Aldeia do Bispo", "Aldeia Viçosa", "Alvendre", "Arrifana", "Avelãs da Ribeira", "Avelãs de Ambom e Rocamondo", "Benespera", "Casal de Cinza", "Castanheira", "Cavadoude", "Codesseiro", "Corujeira e Trinta", "Faia", "Famalicão", "Fernão Joanes", "Gonçalo", "Gonçalo Bocas", "Guarda", "Jarmelo São Miguel", "Jarmelo São Pedro", "João Antão", "Maçainhas", "Marmeleiro", "Meios", "Mizarela, Pêro Soares e Vila Soeiro", "Panoias de Cima", "Pêga", "Pêro Soares", "Porto da Carne", "Pousade e Albardo", "Ramela", "Ribeira dos Carinhos", "Rocamondo", "Rochoso", "Santana da Azinha", "São Miguel da Guarda", "Sobral da Serra", "Trinta", "Vale de Amoreira", "Vale de Estrela", "Valhelhas", "Vela", "Vidamonte", "Videmundo", "Vila Cortês do Mondego", "Vila Fernando", "Vila Franca do Deão", "Vila Garcia", "Vila Soeiro"],
+        "Manteigas": ["Sameiro", "Santa Maria", "São Pedro", "Vale de Amoreira"],
+        "Mêda": ["Aveloso", "Barreira", "Coriscada", "Fonte Longa", "Longroiva", "Marialva", "Mêda, Outeiro de Gatos e Fonte Longa", "Outeiro de Gatos", "Pai Penela", "Poço do Canto", "Prova e São Cristóvão", "Rabaçal", "São Cristóvão", "Vale Flor"],
+        "Pinhel": ["Alverca da Beira/Bouça Cova", "Atalaia e Safurdão", "Azevo", "Bouça Cova", "Cerejo", "Cidadelhe", "Ervas Tenras", "Freixedas", "Gouveias", "Lamegal", "Lameiras", "Manigoto", "Pala", "Pereiro", "Pinhel", "Pínzio", "Pomares", "Póvoa d'El-Rei", "Safurdão", "Santa Eufémia", "Sorval", "Souropires", "Terras de Riba Côa", "Valbom/Bogalhal", "Vale de Madeira", "Vale do Côa", "Vascoveiro"],
+        "Sabugal": ["Águas Belas", "Aldeia da Ponte", "Aldeia da Ribeira, Vilar Maior e Badamalos", "Aldeia do Bispo", "Aldeia Velha", "Alfaiates", "Badamalos", "Baraçal", "Bendada", "Bismula", "Casteleiro", "Cerdeira", "Foios", "Lajeosa", "Malcata", "Nave", "Pousafoles do Bispo, Pena Lobo e Lomba", "Quadrazais", "Quintas de São Bartolomeu", "Rapoula do Côa", "Rebolosa", "Rendo", "Ruivós", "Sabugal e Aldeia de Santo António", "Santo António", "São Bartolomeu", "Seixo do Côa e Vale Longo", "Sortelha", "Souto", "Vale de Espinho", "Vale Longo", "Vila Boa", "Vila do Touro", "Vilar Maior"],
+        "Seia": ["Alvoco da Serra", "Carragosela", "Folhadosa", "Girabolhos", "Loriga", "Paranhos da Beira", "Pinhanços", "Sabugueiro", "Sameice e Santa Eulália", "Sandomil", "Santa Comba", "Santa Eulália", "Santa Marinha e São Martinho", "Santiago", "São Martinho", "São Romão", "Seia, São Romão e Lapa dos Dinheiros", "Teixeira", "Tourais e Lajes", "Travancinha", "Valezim", "Várzea de Meruge", "Vide e Cabeça", "Vila Cova à Coelheira"],
+        "Trancoso": ["Aldeia Nova", "Carnicães", "Castanheira", "Cogula", "Cótimos", "Feital", "Fiães", "Freches e Torres", "Granja", "Guilheiro", "Moimentinha", "Moreira de Rei", "Palhais", "Póvoa do Concelho", "Reboleiro", "Rio de Mel", "Tamanhos", "Terrenho", "Torres", "Trancoso (São Pedro e Santa Maria) e Souto Maior", "Valdujo", "Vale do Seixo", "Vila Franca das Naves e Feital", "Vilares"],
+        "Vila Nova de Foz Côa": ["Almendra", "Castelo Melhor", "Cedovim", "Chãs", "Custóias", "Freixo de Numão", "Horta", "Muxagata", "Numão", "Santa Comba", "Santo Amaro", "Sebadelhe", "Seixas", "Touça", "Vila Nova de Foz Côa"]
+      },
+      "Leiria": {
+        "Alcobaça": ["Alcobaça e Vestiaria", "Alfeizerão", "Aljubarrota", "Bárrio", "Benedita", "Cela", "Coertz", "Évora de Alcobaça", "Maiorga", "Pataias e Martingança", "São Bento", "Turquel", "Vestiaria", "Vimeiro"],
+        "Alvaiázere": ["Almoster", "Alvaiázere", "Maçãs de Caminha", "Maçãs de Dona Maria", "PelMáquia", "Pelmáquia", "Pussos São Pedro"],
+        "Ansião": ["Alvorge", "Ansião", "Avelar", "Chão de Couce", "Pousaflores", "Santiago da Guarda"],
+        "Batalha": ["Batalha", "Golpilheira", "Reguengo do Fetal", "São Mamede"],
+        "Bombarral": ["Bombarral e Vale Covo", "Carvalhal", "Roliça", "Vale Covo"],
+        "Castanheira de Pera": ["Castanheira de Pera e Coentral"],
+        "Figueiró dos Vinhos": ["Aguda", "Arega", "Campelo", "Figueiró dos Vinhos e Bairradas"],
+        "Leiria": ["Amor", "Arrabal", "Bajouca", "Barosa", "Barreira", "Boa Vista", "Caranguejeira", "Carreira", "Coimbrão", "Colmeias", "Cortes", "Leiria, Pousos, Barreira e Cortes", "Maceira", "Marrazes", "Milagres", "Monte Real e Carvide", "Monte Redondo", "Ortiga", "Parceiros e Azoia", "Pousos", "Regueira de Pontes", "Santa Catarina da Serra e Chainça", "Santa Eufémia e Boa Vista", "Souto da Carpalhosa e Ortiga"],
+        "Marinha Grande": ["Marinha Grande", "Moita", "Vieira de Leiria"],
+        "Nazaré": ["Famalicão", "Nazaré", "Valado dos Frades"],
+        "Óbidos": ["A dos Negros", "Amoreira", "Gaeiras", "Olho Marinho", "Santa Maria, São Pedro e Sobral da Lagoa", "Usseira", "Vau"],
+        "Pedrógão Grande": ["Graça", "Pedrógão Grande", "Vila Facaia"],
+        "Peniche": ["Ajuda", "Atouguia da Baleia", "Conceição", "Ferrel", "Peniche", "São Pedro"],
+        "Pombal": ["Abiúl", "Almagreira", "Ansião", "Carnide", "Carriço", "Guia, Ilha e Mata Mourisca", "Ilha", "Louriçal", "Mata Mourisca", "Meirinhas", "Pelariga", "Pombal", "Redinha", "Santiago de Litém", "São Simão de Litém", "Vermoil", "Vila Cã"],
+        "Porto de Mós": ["Alcaria e Juncal", "Alqueidão da Serra", "Alvados e Alcaria", "Calvaria de Cima", "Juncal", "Mendiga", "Mira de Aire", "Pedreiras", "Porto de Mós - São João Baptista e São Pedro", "São Bento", "Serro Ventoso"],
+        "Soure": ["Alfarelos", "Brunhós", "Degracias e Pombalinho", "Figueiró do Campo", "Gesteira e Brunhós", "Granja do Ulmeiro", "Pombalinho", "Samuel", "Soure", "Tapéus", "Vila Nova de Anços", "Vinha da Rainha"]
+      },
+      "Lisboa": {
+        "Alenquer": ["Abrigada e Cabanas de Torres", "Aldeia Galega da Merceana e Aldeia Gavinha", "Alenquer (Santo Estêvão e Triana)", "Cabanas de Torres", "Carnota", "Carregado e Cadafais", "Meca", "Olhalvo", "Ota", "Ribafria e Pereiro de Palhacana", "Triana", "Ventosa", "Vila Verde dos Francos"],
+        "Amadora": ["Águas Livres", "Alfragide", "Encosta do Sol", "Falagueira e Venda Nova", "Mina de Água", "Venteira"],
+        "Arruda dos Vinhos": ["Arranhó", "Arruda dos Vinhos", "Cardosas", "Santiago dos Velhos"],
+        "Azambuja": ["Alcoentre", "Aveiras de Baixo", "Aveiras de Cima", "Azambuja", "Manique do Intendente, Vila Nova de São Pedro e Maçussa", "Vale do Paraíso", "Vila Nova da Rainha"],
+        "Cadaval": ["Alguber", "Cadaval e Pero Moniz", "Espiunca", "Figueiros", "Lamas e Cercal", "Painho e Figueiros", "Peralejo", "Pero Moniz", "Vermelha", "Vilar"],
+        "Cascais": ["Alcabideche", "Carcavelos e Parede", "Cascais e Estoril", "São Domingos de Rana"],
+        "Lisboa": ["Ajuda", "Alcântara", "Alvalade", "Areeiro", "Arroios", "Avenidas Novas", "Beato", "Belém", "Benfica", "Campo de Ourique", "Campolide", "Carnide", "Estrela", "Lumiar", "Marvila", "Misericórdia", "Olivais", "Parque das Nações", "Penha de França", "Santa Clara", "Santa Maria Maior", "Santo António", "São Domingos de Benfica", "São Vicente"],
+        "Loures": ["Bucelas", "Camarate, Unhos e Apelação", "Frielas", "Loures", "Lousa", "Moscavide e Portela", "Sacavém e Prior Velho", "Santa Iria de Azoia, São João da Talha e Bobadela", "Santo Antão e São Julião do Tojal", "Santo António dos Cavaleiros e Frielas"],
+        "Lourinhã": ["Atalaia", "Lourinhã e Atalaia", "Marteleira", "Miragaia e Marteleira", "Moita dos Ferreiros", "Reguengo Grande", "Ribamar", "Santa Bárbara", "São Bartolomeu dos Galegos e Moledo", "Vimeiro"],
+        "Mafra": ["Azueira e Sobral da Abelheira", "Carvoeira", "Cheleiros", "Enxara do Bispo, Gradil e Vila Franca do Rosário", "Ericeira", "Gradil", "Igreja Nova", "Mafra", "Malveira e São Miguel de Alcainça", "Milharado", "Santo Isidoro", "São Miguel de Alcainça", "Sobral da Abelheira", "Venda do Pinheiro e Santo Estêvão das Galés", "Vila Franca do Rosário"],
+        "Odivelas": ["Odivelas", "Pontinha e Famões", "Póvoa de Santo Adrião e Olival Basto", "Ramada e Caneças"],
+        "Oeiras": ["Algés, Linda-a-Velha e Cruz Quebrada-Dafundo", "Barcarena", "Carnaxide e Queijas", "Oeiras e São Julião da Barra, Paço de Arcos e Caxias", "Porto Salvo"],
+        "Sobral de Monte Agraço": ["Santo Quintino", "Sapataria", "Sobral de Monte Agraço"],
+        "Torres Vedras": ["A dos Cunhados e Maceira", "Campelos e Outeiro da Cabeça", "Carvoeira e Carmões", "Dois Portos e Runa", "Freiria", "Maceira", "Maxial e Monte Redondo", "Outeiro da Cabeça", "Ponte do Rol", "Ramalhal", "Runa", "Santa Maria, São Pedro e Matacães", "São Pedro da Cadeira", "Silveira", "Turcifal", "Ventosa"],
+        "Vila Franca de Xira": ["Alhandra, São João dos Montes e Calhandriz", "Alverca do Ribatejo e Sobralinho", "Cacheiras", "Calhandriz", "Castanheira do Ribatejo e Cachoeiras", "Forte da Casa", "Póvoa de Santa Iria e Forte da Casa", "São João dos Montes", "Sobralinho", "Vialonga", "Vila Franca de Xira"]
+      },
+      "Portalegre": {
+        "Alter do Chão": ["Alter do Chão", "Chança", "Cunheira", "Seda"],
+        "Arronches": ["Arronches (Assunção)", "Esperança", "Mosteiros"],
+        "Avis": ["Alcôrrego", "Aldeia Velha", "Avis", "Benavila e Valongo", "Ervedal", "Figueira e Barros", "Marinhais", "Valongo"],
+        "Campo Maior": ["Nossa Senhora da Expectação", "Nossa Senhora da Graça dos Degolados", "São João Baptista"],
+        "Castelo de Vide": ["Nossa Senhora da Graça de Póvoa e Meadas", "Santa Maria da Devesa", "Santiago Maior", "São João Baptista"],
+        "Crato": ["Aldeia da Mata", "Crato e Mártires, Flor da Rosa e Vale do Peso", "Flor da Rosa", "Gáfete", "Monte da Pedra", "Vale do Peso"],
+        "Elvas": ["Ajuda, Salvador e Santo Ildefonso", "Assunção", "Barbadas", "Caia, São Pedro e Alcáçova", "Entradas", "Santa Eulália", "São Brás e São Lourenço", "São Vicente e Ventosa", "Terrugem e Vila Boim", "Vila Boim"],
+        "Fronteira": ["Fronteira", "São Saturnino", "Vale de Seda"],
+        "Gavião": ["Atalaia", "Belver", "Comenda", "Gavião", "Margem"],
+        "Marvão": ["Beirã", "Santa Maria de Marvão", "Santo António das Areias", "São Salvador da Aramenha"],
+        "Monforte": ["Assumar", "Monforte", "Santo Aleixo", "Vaiamonte"],
+        "Nisa": ["Alpalhão", "Amieira do Tejo", "Arez", "Espirito Santo", "Falagueira", "Montinho", "Nisa", "Santana", "São Matias", "Tolosa"],
+        "Ponte de Sor": ["Foros de Arrão", "Galveias", "Montargil", "Ponte de Sor, Tramaga e Vale de Açor", "Tramaga", "Vale de Açor"],
+        "Portalegre": ["Alegrete", "Alagoa", "Fortios", "Portalegre (Sé e São Lourenço)", "Reguengo e São Julião", "Ribeira de Nisa e Carreiras", "São Julião", "Urra"]
+      },
+      "Porto": {
+        "Amarante": ["Aboadela, Sanche e Várzea", "Amarante (São Gonçalo), Madalena, Cepelos e Gatão", "Ansiães", "Bustelo, Carneiro e Carvalho de Rei", "Candemil", "Carneiro", "Carvalho de Rei", "Cepelos", "Chapa", "Fregim", "Freixo de Cima e de Baixo", "Gatão", "Gondar", "Gouveia (São Simão)", "Jazente", "Lomba", "Louredo", "Lufrei", "Madalena", "Mancelos", "Olo e Canadelo", "Padronelo", "Real, Ataíde e Oliveira", "Rebordelo", "Salvador do Monte", "Sanche", "Telões", "Travanca", "Várzea", "Vila Caiz", "Vila Garcia, Aboim e Chapa", "Vila Meã"],
+        "Baião": ["Ancede e Ribadouro", "Baião (Santa Leocádia) e Mesquinhata", "Campelo e Ovil", "Frende", "Gestaçô", "Grilo", "Loivos do Monte", "Loivos da Ribeira", "Mesquinhata", "Ovil", "Ribadouro", "Santa Cruz do Douro e São Tomé de Covelas", "Santa Marinha do Zêzere", "Teixeiró", "Tresouras", "Valadares", "Viariz"],
+        "Felgueiras": ["Aião", "Airães", "Borba de Godim", "Caramos", "Friande", "Idães", "Juguelhos", "Lagares", "Lordelo", "Macieira da Lixa", "Margide", "Moure", "Pedreira", "Penacova", "Pinheiro", "Pombeiro de Ribavizela", "Rande", "Refontoura", "Regilde", "Revinhade", "Santão", "Sendim", "Sernande", "Sousela", "Torrados", "União das Freguesias de Felgueiras, Margide e Moure", "União das Freguesias de Torrados e Sousa", "União das Freguesias de Vila Fria e Vizela (São Jorge)", "União das Freguesias de Vila Verde e Santão", "Varziela", "Vila Cova da Lixa", "Vila Fria", "Vila Verde"],
+        "Gondomar": ["Baguim do Monte", "Covelo", "Fânzeres e São Pedro da Cova", "Foz do Sousa e Covelo", "Gondomar (São Cosme), Valbom e Jovim", "Jovim", "Lomba", "Medas", "Melres", "Rio Tinto", "São Pedro da Cova", "Valbom"],
+        "Lousada": ["Alvarenga", "Aveleda", "Barrosas (Santo Estêvão)", "Boim", "Caíde de Rei", "Cernadelo", "Covas", "Cristelos, Boim e Ordem", "Figueiras e Covas", "Lodares", "Lousada (São Miguel e Santa Margarida)", "Luís", "Macieira", "Meinedo", "Nespereira", "Nevogilde", "Ordem", "Pias", "Silvares", "Sousela", "Torno", "Vilar do Torno e Alentém"],
+        "Maia": ["Águas Santas", "Castêlo da Maia", "Cidade da Maia", "Folgosa", "Milheirós", "Moreira", "Nogueira e Silva Escura", "Pedrouços", "São Pedro Fins", "Silva Escura", "Vila Nova da Telha"],
+        "Marco de Canaveses": ["Alpendorada, Várzea e Torrão", "Avessadas e Rosém", "Banho e Carvalhosa", "Bem Viver", "Constance", "Favões", "Folhada", "Fornos", "Freixo", "Magrelos", "Marco", "Paços de Gaiolo", "Penha Longa e Paços de Gaiolo", "Relvas", "Rosém", "Sande e São Lourenço do Douro", "Santo Isidoro e Livração", "São Lourenço do Douro", "São Nicolau", "Tabuado", "Torrão", "Tuías", "Várzea da Ovelha e Aliviada", "Várzea do Douro", "Vila Boa de Quires e Maureles", "Vila Boa do Bispo"],
+        "Matosinhos": ["Custóias, Leça do Balio e Guifões", "Guifões", "Lavra", "Leça do Balio", "Leça da Palmeira", "Matosinhos e Leça da Palmeira", "Perafita, Lavra e Santa Cruz do Bispo", "Santa Cruz do Bispo", "São Mamede de Infesta e Senhora da Hora", "Senhora da Hora"],
+        "Paços de Ferreira": ["Arreigada", "Carvalhosa", "Eiriz", "Ferreira", "Figueiró", "Frazão Arreigada", "Freamunde", "Meixomil", "Paços de Ferreira", "Penamaior", "Raimonda", "Sanfins de Ferreira", "Seroa"],
+        "Paredes": ["Aguiar de Sousa", "Astromil", "Baltar", "Beire", "Besteiros", "Bitarães", "Castelões de Cepeda", "Cete", "Cristelo", "Duas Igrejas", "Gandra", "Lordelo", "Louredo", "Mobília", "Mouriz", "Parada de Todeia", "Paredes", "Rebordosa", "Recarei", "Sobreira", "Sobrosa", "Vandoma", "Vila Cova de Carros"],
+        "Penafiel": ["Abragão", "Boelhe", "Bustelo", "Cabeça Santa", "Canelas", "Capela", "Castelões", "Croca", "Duas Igrejas", "Eja", "Fonte Arcada", "Galegos", "Guilhufe e Urrô", "Irivo", "Lagares e Figueira", "Luzim e Vila Cova", "Oldrões", "Paço de Sousa", "Penafiel", "Perozelo", "Rande", "Recezinhos (São Mamede)", "Recezinhos (São Martinho)", "Rio de Moinhos", "Rio Mau", "São Mamede de Recezinhos", "São Martinho de Recezinhos", "Sebolido", "Termas de São Vicente", "Urrô", "Valpedre", "Vila Cova"],
+        "Porto": ["Aldoar, Foz do Douro e Nevogilde", "Bonfim", "Campanhã", "Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória", "Foz do Douro", "Lordelo do Ouro e Massarelos", "Massarelos", "Miragaia", "Nevogilde", "Paranhos", "Ramalde", "Santo Ildefonso", "São Nicolau", "Sé", "Vitória"],
+        "Póvoa de Varzim": ["Aguçadoura e Navais", "Amorim", "Argivai", "Aver-o-Mar, Amorim e Terroso", "Balazar", "Beiriz", "Estela", "Laundos", "Navais", "Póvoa de Varzim, Beiriz e Argivai", "Rates", "Terroso"],
+        "Santo Tirso": ["Água Longa", "Areias, Sequeiró, Lama e Palmeira", "Aves", "Burgães", "Carreira e Refojos de Riba de Ave", "Couto (Santa Cristina e São Miguel)", "Guimarei", "Lama", "Monte Córdova", "Palmeira", "Refojos de Riba de Ave", "Reguenga", "Roriz", "Santo Tirso, Couto (Santa Cristina e São Miguel) e Burgães", "São Martinho do Campo", "São Tomé de Negrelos", "Sequeiró", "Vila das Aves", "Vilarinho"],
+        "Trofa": ["Alvarelhos e Guidões", "Bougado (São Martinho e Santiago)", "Coronado (São Romão e São Mamede)", "Covelas", "Guidões", "Muro", "Santiago de Bougado", "São Mamede do Coronado", "São Martinho de Bougado", "São Romão do Coronado"],
+        "Valongo": ["Alfena", "Campo e Sobrado", "Ermesinde", "Sobrado", "Valongo"],
+        "Vila do Conde": ["Arcos", "Árvore", "Aveleda", "Azurara", "Bagunte, Ferreiró, Outeiro Maior e Fonte Boa", "Beiriz", "Canidelo", "Caxinas e Poça da Barca", "Ferreiró", "Fojos", "Fonte Boa", "Fornelo", "Gião", "Guilhabreu", "Junqueira", "Labruge", "Macieira da Maia", "Malta e Canidelo", "Mindelo", "Modivas", "Mosteiró", "Outeiro Maior", "Parada", "Poça da Barca", "Retorta", "Rio Mau", "Touguinha e Touguinhó", "Touguinhó", "Vairão", "Vila Chã", "Vila do Conde", "Vilar e Mosteiró", "Vilar do Pinheiro"]
+      },
+      "Santarém": {
+        "Abrantes": ["Abrantes (São Vicente e São João) e Alferrarede", "Aldeia do Mato e Souto", "Alferrarede", "Alvega e Concavada", "Bemposta", "Carvalhal", "Concavada", "Fontes", "Martinchel", "Mouriscas", "Pego", "Rio de Moinhos", "Rossio ao Sul do Tejo", "São Facundo e Vale das Mós", "São João", "São Miguel do Rio Torto", "São Vicente", "Souto", "Tramagal", "Vale das Mós"],
+        "Alcanena": ["Alcanena", "Bugalhos", "Espite", "Louriceira", "Malhou, Louriceira e Espite", "Minde", "Moitas Venda", "Monsanto", "Serra de Santo António"],
+        "Almeirim": ["Almeirim", "Benfica do Ribatejo", "Fazendas de Almeirim", "Raposa"],
+        "Alpiarça": ["Alpiarça"],
+        "Benavente": ["Benavente", "Samora Correia", "Santo Estêvão"],
+        "Cartaxo": ["Cartaxo e Vale da Pedra", "Ereira e Lapa", "Pontével", "Valada", "Vale da Pedra", "Vale da Pinta", "Vila Chã de Ourique"],
+        "Chamusca": ["Carregueira", "Chamusca e Pinheiro Grande", "Parreira e Chouto", "Ulme", "Vale de Cavalos"],
+        "Constância": ["Constância", "Montalvo", "Santa Margarida da Coutada"],
+        "Coruche": ["Biscainho", "Branca", "Coruche, Fajarda e Erra", "Couço", "Erra", "Fajarda", "Santana do Mato", "São José da Lamarosa"],
+        "Entroncamento": ["Nossa Senhora de Fátima", "São João Baptista"],
+        "Ferreira do Zêzere": ["Águas Belas", "Areias e Pias", "Beco", "Chãos", "Dornes", "Ferreira do Zêzere", "Igreja Nova do Sobral", "Nossa Senhora do Pranto", "Paio Mendes", "Pias"],
+        "Golegã": ["Azinhaga", "Golegã", "Pombalinho"],
+        "Mação": ["Aboboreira", "Amêndoa", "Cardigos", "Carvoeiro", "Envendos", "Mação, Penhascoso e Aboboreira", "Ortiga", "Penhascoso"],
+        "Ourém": ["Alburitel", "Atouguia", "Caxarias", "Espite", "Fátima", "Freixianda, Ribeira do Fárrio e Formigais", "Gondemaria e Olival", "Matas e Cercal", "Nossa Senhora da Piedade", "Nossa Senhora das Misericórdias", "Olival", "Rio de Couros e Casal dos Bernardos", "Seiça", "Urqueira"],
+        "Rio Maior": ["Alcobertas", "Arrouquelas", "Asseiceira", "Azambujeira e Malaqueijo", "Fráguas", "Malaqueijo", "Marmeleira e Assentiz", "Outeiro da Cortiçada e Arruda dos Pisões", "Rio Maior", "São João da Ribeira", "São Sebastião"],
+        "Salvaterra de Magos": ["Foros de Salvaterra", "Glória do Ribatejo e Granho", "Marinhais", "Muge", "Salvaterra de Magos e Foros de Salvaterra"],
+        "Santarém": ["Abitureiras", "Abrã", "Alcanede", "Alcanhões", "Almoster", "Amiais de Baixo", "Arneiro das Milhariças", "Azoia de Baixo", "Azoia de Cima", "Casével e Vaqueiros", "Gançaria", "Moçarria", "Pernes", "Póvoa da Isenta", "Póvoa de Santarém", "Romeira e Várzea", "Santa Iria da Ribeira de Santarém", "São Nicolau", "São Salvador", "São Vicente do Paul e Vale de Figueira", "Tremês", "Vale de Figueira", "Vale de Santarém", "Várzea"]
+      },
+      "Setúbal": {
+        "Alcácer do Sal": ["Alcácer do Sal (Santa Maria do Castelo e Santiago) e Santa Susana", "Comporta", "Santa Susana", "São Martinho", "Torrão"],
+        "Alcochete": ["Alcochete", "Samouco", "São Francisco"],
+        "Almada": ["Almada, Cova da Piedade, Pragal e Cacilhas", "Caparica e Trafaria", "Charneca de Caparica e Sobreda", "Costa da Caparica", "Cova da Piedade", "Laranjeiro e Feijó", "Sobreda", "Trafaria"],
+        "Barreiro": ["Alto do Seixalinho, Santo André e Verderena", "Barreiro e Lavradio", "Palhais e Coina", "Santo António da Charneca"],
+        "Grândola": ["Azinheira dos Barros e São Mamede do Sádão", "Carvalhal", "Grândola e Santa Margarida da Serra", "Melides", "Santa Margarida da Serra", "São Mamede do Sádão"],
+        "Moita": ["Alhos Vedros", "Baixa da Banheira e Vale da Amoreira", "Gaio-Rosário e Sarilhos Pequenos", "Moita"],
+        "Montijo": ["Afonsoeiro", "Alto Estanqueiro-Jardia", "Canha", "Montijo e Afonsoeiro", "Pegões", "Sarilhos Grandes"],
+        "Palmela": ["Palmela", "Pinhal Novo", "Poceirão e Marateca", "Quinta do Anjo"],
+        "Santiago do Cacém": ["Abela", "Alvalade", "Cercal do Alentejo", "Ermidas-Sado", "Santiago do Cacém, Santa Cruz e São Bartolomeu da Serra", "Santo André", "São Bartolomeu da Serra", "São Domingos", "São Francisco da Serra", "Vale de Água"],
+        "Seixal": ["Aldeia de Paio Pires", "Amora", "Arrentela", "Corroios", "Fernão Ferro", "Seixal, Arrentela e Aldeia de Paio Pires"],
+        "Sesimbra": ["Sesimbra (Castelo)", "Sesimbra (Santiago)", "Quinta do Conde"],
+        "Setúbal": ["Azeitão (São Lourenço e São Simão)", "Gâmbia, Pontes e Alto da Guerra", "Sado", "Setúbal (São Julião, Nossa Senhora da Anunciada e Santa Maria da Graça)", "São Lourenço", "São Sebastião", "São Simão"]
+      },
+      "Viana do Castelo": {
+        "Arcos de Valdevez": ["Aboim das Choças", "Aguiã", "Álvora e Loureda", "Arcos de Valdevez (São Paio) e Giela", "Ázere", "Cabana Maior", "Cabreiro", "Carralcova", "Cendufe", "Couto", "Eiras e Mei", "Ermelo", "Estorãos", "Extremo", "Froufe", "Gavieira", "Giela", " Gondoriz", "Grade e Carralcova", "Guilhadeses", "Jolda (Madalena)", "Jolda (São Paio)", "Loureda", "Mei", "Miranda", "Monte Redondo", "Oliveira", "Paço Vedro de Magalhães", "Padroso", "Parada", "Portela", "Prozelo", "Rio Cabrão", "Rio Frio", "Sá", "Sabariz", "Santa Cristina de Ansiães", "São Cosme e São Damião e Sá", "São Jorge e Ermelo", "São Paio", "Senhora das Neves", "Soajo", "Souto e Tabaçô", "Tabaçô", "Távora (Santa Maria)", "Távora (São Vicente)", "Vale", "Vila Fonche e Parada", "Vilela", "Vilela e São Cosme e São Damião"],
+        "Caminha": ["Agualonga", "Âncora", "Arga de Baixo", "Arga de Cima", "Arga de São João", "Argela", "Azevedo", "Caminha (Matriz) e Vilarelho", "Dem", "Freguesia de Venade", "Gondufe", "Lanhelas", "Moledo e Cristelo", "Riba de Âncora", "Seixas", "Venade", "Vila Praia de Âncora", "Vilarelho", "Vilar de Mouros", "Vilela"],
+        "Melgaço": ["Alvaredo", "Castro Laboreiro e Lamas de Mouro", "Chaviães e Paços", "Cousso", "Cristóval", "Fiães", "Gavieira", "Lamas de Mouro", "Paços", "Paderne", "Parada do Monte e Cubalhão", "Penso", "Prado e Remoães", "Remoães", "Roussas", "São Paio", "Vila e Roussas"],
+        "Monção": ["Abedim", "Anhões", "Badim", "Barbeita", "Barroças e Taias", "Bela", "Cambeses", "Ceivães e Badim", "Cortes", "Lapela", "Lara", "Longos Vales", "Maçora", "Mazedo", "Merufe", "Monção e Troviscoso", "Moreira", "Nagela", "Parada", "Pias", "Pinheiros", "Podame", "Portela", "Riba de Mouro", "Sá", "Segude", "Senhora da Cabeça", "Taias", "Tangil", "Troviscoso", "Trute", "União das Freguesias de Ceivães e Badim", "União das Freguesias de Lara e Longos Vales", "União das Freguesias de Monção e Troviscoso", "União das Freguesias de Sá e Moreira", "União das Freguesias de Sago, Lordelo e Parada"],
+        "Paredes de Coura": ["Agualonga", "Bico", "Castanheira", "Coura", "Covas", "Cunha", "Ferreira", "Formariz", "Infesta", "Insalde", "Linhares", "Mozelos", "Padornelo", "Parada", "Paredes de Coura e Resende", "Resende", "Romarigães", "Rubiães", "Vascões"],
+        "Ponte da Barca": ["Azias", "Boivães", "Bravães", "Britelo", "Crasto", "Cuide de Vila Verde", "Entre Ambos-os-Rios, Ermida e Germil", "Ermida", "Germil", "Grovelas", "Lavradas", "Lindoso", "Nogueira", "Oleiros", "Ponte da Barca, Vila Nova de Muía e Paço Vedro de Magalhães", "Ribeira", "Sampriz", "Touvedo", "Vade (São Pedro)", "Vade (São Tomé)", "Vila Nova de Muía"],
+        "Ponte de Lima": ["Anais", "Arca e Ponte de Lima", "Arcozelo", "Ardegão, Freixo e Mato", "Associação", "Bárrio e Cepões", "Beiral do Lima", "Bertiandos", "Boalhosa", "Brandara", "Cabaços", "Cabração e Moreira do Lima", "Calheiros", "Calvelo", "Canovas", "Cepões", "Correlhã", "Estorãos", "Facha", "Feitosa", "Fojo Lobal", "Fontão", "Fornelos e Queijada", "Freixo", "Gaifar", "Gandra", "Gemieira", "Gondufe", "Labruja", "Labrujó, Rendufe e Vilar do Monte", "Mato", "Moreira do Lima", "Navió e Vitorino dos Piães", "Poiares", "Queijada", "Refoios do Lima", "Rendufe", "Ribeira", "Sá", "Santa Comba", "Santa Cruz do Lima", "São Pedro d'Arcos", "Seara", "Serdedelo", "Souto de Rebordões", "Vila Boa de São Tiago", "Vilar do Monte", "Vitorino das Donas", "Vitorino dos Piães"],
+        "Valença": ["Arão", "Boivão", "Cerdal", "Cristelo Covo", "Fontoura", "Friestas", "Gandra e Taião", "Ganfei", "Gondufe", "São Julião", "São Pedro da Torre", "Silva", "Taião", "Valença, Cristelo Covo e Arão", "Verdoejo"],
+        "Viana do Castelo": ["Afife", "Alvarães", "Amonde", "Anha", "Areosa", "Barroselas e Carvoeiro", "Cardielos", "Carreço", "Carvoeiro", "Castelo do Neiva", "Chafé", "Darque", "Deão", "Freixieiro de Soutelo", "Geraz do Lima (Santa Maria, Santa Leocádia e Moreira) e Deão", "Lanheses", "Mazarefes e Vila Fria", "Meixedo", "Montaria", "Moreira de Geraz do Lima", "Mujães", "Nogueira", "Outeiro", "Perre", "Portela Susã", "Santa Leocádia de Geraz do Lima", "Santa Maria de Geraz do Lima", "Santa Marta de Portuzelo", "São Romão de Neiva", "Subportela, Deocriste e Portela Susã", "Torre", "Vila de Punhe", "Vila Franca", "Vila Fria", "Vila Mou"],
+        "Vila Nova de Cerveira": ["Campos e Vila Meã", "Candemil e Gondar", "Cornes", "Covas", "Dudazi", "Gondar", "Gondarém", "Loivo", "Mentrestido", "Reboreda e Nogueira", "Refoios do Minho", "Riba de Âncora", "Sapardos", "Sopo", "Vila Meã", "Vila Nova de Cerveira e Lovelhe"]
+      },
+      "Vila Real": {
+        "Alijó": ["Alijó", "Carlão e Amieiro", "Casal de Loivos", "Cotas", "Favaios", "Pegarinhos", "Pinhão", "Pópulo e Ribalonga", "Ribalonga", "Sanfins do Douro", "Santa Eugénia", "São Mamede de Ribatua", "Vale de Mendiz, Casal de Loivos e Vilarinho de Cotas", "Vila Chã", "Vila Verde", "Vilar de Maçada", "Vilarinho de Cotas"],
+        "Boticas": ["Alturas do Barroso e Cerdedo", "Ardãos e Bobadela", "Beça", "Bobadela", "Boticas e Granja", "Cerdedo", "Codessoso, Curros e Fiães do Tâmega", "Covas do Barroso", "Curros", "Dornelas", "Fiães do Tâmega", "Granja", "Pinho", "São Salvador de Viveiro", "Sapiãos", "Vilar e Viveiro"],
+        "Chaves": ["Águas Frias", "Anelhe", "Arcossó", "Bobadela", "Bustelo", "Calvão e Soutelinho da Raia", "Cimo de Vila da Castanheira", "Eiras", "Ervededo", "Faiões", "Lama de Arcos", "Loivos", "Madalena e Samaiões", "Mairos", "Moreiras", "Nogueira da Montanha", "Oura", "Outeiro Seco", "Paradela", "Póvoa de Agrações", "Redondelo", "Roriz", "Samaiões", "Sanfins", "Santa Cruz/Trindade e Sanjurge", "Santa Leocádia", "Santa Maria Maior", "Santo António de Monforte", "Santo Estêvão", "São Julião de Montenegro", "São Pedro de Agostém", "São Vicente", "Seara Velha", "Selhariz", "Soutelinho da Raia", "Soutelo", "Travancas e Roriz", "Trindade", "Vale de Anta", "Vidago", "Vila Frade", "Vila Verde da Raia", "Vilar de Nantes", "Vilarelho da Raia", "Vilela do Tâmega", "Vilela Seca"],
+        "Mesão Frio": ["Barqueiros", "Cidadelhe", "Mesão Frio (Santo André)", "Oliveira", "Vila Marim"],
+        "Mondim de Basto": ["Atei", "Bilhó", "Campanhó e Paradança", "Ermelo e Pardelhas", "Mondim de Basto", "Paradança", "Pardelhas", "Vilar de Ferreiros"],
+        "Montalegre": ["Cabril", "Cambeses do Rio, Donões e Mourilhe", "Cervos", "Chã", "Covelo do Gerês", "Donões", "Ferral", "Fervidelas", "Fiaes do Tâmega", "Gralhas", "Meixedo", "Meixide", "Montalegre e Padroso", "Morgade", "Mourilhe", "Negrões", "Outeiro", "Padornelos", "Padroso", "Pitões das Júnias", "Pondras", "Reigoso", "Salto", "Santo André", "Sarraquinhos", "Sezelhe", "Solveira", "Soutelinho da Raia", "Tourém", "Venda Nova", "Viade de Baixo e Fervidelas", "Vila da Ponte", "Vilar de Perdizes"],
+        "Murça": ["Candedo", "Fiolhoso", "Jou", "Murça", "Noura e Palheiros", "Palheiros", "Valongo de Milhais"],
+        "Peso da Régua": ["Covelinhas", "Fontelas", "Galafura e Covelinhas", "Godim", "Loureiro", "Moura Morta e Vinhós", "Peso da Régua e Godim", "Poiares e Canelas", "Sedielos", "Soledade", "Vinhós"],
+        "Ribeira de Pena": ["Alvadia", "Canedo", "Cerva e Limões", "Limões", "Ribeira de Pena (Salvador) e Santo Aleixo de Além-Tâmega", "Salvador", "Santo Aleixo de Além-Tâmega", "Seixas"],
+        "Sabrosa": ["Celeirós", "Covas do Douro", "Gouvinhas", "Paços", "Paradela de Guiães", "Provesende, Gouvães do Douro e São Cristóvão do Douro", "Sabrosa", "São Cristóvão do Douro", "São Lourenço de Ribapinhão", "Souto Maior", "Torre do Pinhão", "Vilarinho de São Romão"],
+        "Santa Marta de Penaguião": ["Alvações do Corgo", "Cumieira", "Fontes", "Lobrigos (São Miguel e São João Baptista) e Sanhoane", "Louredo e Fornelos", "Medrões", "Sanhoane", "Sever"],
+        "Valpaços": ["Água Revés e Crasto", "Algeriz", "Alvarelhos", "Barreiros", "Bouçoães", "Canaveses", "Carrazedo de Montenegro e Curros", "Curros", "Ervões", "Fornos do Pinhal", "Friões", "Lebução, Fiães e Nozelos", "Nozelos", "Padrela e Tazem", "Rio Torto", "Santa Maria de Emeres", "Santa Valha", "Santiago da Ribeira de Alhariz", "São João da Corveira", "São Pedro de Veiga de Lila", "Serapicos", "Sonim e Ferro", "Tazem", "Tinhela", "Vales", "Valpaços e Sanfins", "Vassal", "Veiga de Lila", "Vilarandelo"],
+        "Vila Pouca de Aguiar": ["Afonsim", "Alfarela de Jales", "Bornes de Aguiar", "Bragado", "Capeludos", "Constância", "Fontes", "Gouvães da Serra", "Lixa do Alvão", "Parada de Monteiros", "Pensalvos", "Sabroso de Aguiar", "Soutelo de Aguiar", "Telões", "Tresminas", "Valoura", "Vila Pouca de Aguiar", "Vreia de Bornes", "Vreia de Jales"]
+      },
+      "Viseu": {
+        "Armamar": ["Aldeias", "Aricera e Goujoim", "Armamar", "Cimbres", "Folgosa", "Fontelo", "Goujoim", "Queimada", "Queimadela", "Santa Cruz", "São Cosmado", "São Martinho das Chãs", "São Romão", "Tões", "Vacalar", "Vila Seca e Santo Adrião"],
+        "Carregal do Sal": ["Beijós", "Cabanas de Viriato", "Carregal do Sal", "Oliveira do Conde", "Parada"],
+        "Castro Daire": ["Almofala", "Cabril", "Castro Daire", "Cota", "Ermida", "Etê", "Faia", "Gáfete", "Mamouros", "Mezio e Moura Morta", "Moledo", "Monteiras", "Moura Morta", "Parada de Ester e Pessegueiro", "Pepim", "Pessegueiro", "Pinheiro", "Riba de Mouro", "São Joaninho", "Sul", "Travanca"],
+        "Cinfães": ["Alhões", "Bustelo", "Cinfães", "Espadanedo", "Ferreiros de Tendais", "Fornelos", "Moimenta", "Nespereira", "Oliveira do Douro", "Ramires", "Santiago de Piães", "São Cristóvão de Nogueira", "Souselo", "Tarouquela", "Tendais", "Travanca"],
+        "Lamego": ["Avões", "Bigorne, Magueija e Figueiredo", "Britiande", "Cambres", "Cepões", "Ferreirom", "Figueiredo", "Lalim", "Lamego (Almacave e Sé)", "Lazarim", "Magueija", "Meijinhos", "Melcões", "Parada do Bispo e Valdigem", "Penajóia", "Penude", "Pretarouca", "Samodães", "Sande", "Sé", "Valdigem", "Várzea de Abrunhais", "Vila Nova de Souto d'El-Rei"],
+        "Mangualde": ["Abrunhosa-a-Velha", "Alcafache", "Chãs de Tavares", "Cunha Baixa", "Espinho", "Fornos de Maceira Dão", "Freixinho", "Mangualde, Mesquitela e Cunha Alta", "Mesquitela", "Moimenta de Maceira Dão", "Póvoa de Cervães", "Quintela de Azurara", "Santiago de Cassurrães e Póvoa de Cervães", "São João da Fresta", "Tavares (Chãs, Várzea e Travanca)", "Travanca de Tavares", "Várzea de Tavares"],
+        "Moimenta da Beira": ["Alvite", "Arcozelo", "Baldos", "Cabaços", "Leomil", "Moimenta da Beira", "Paradinha e Nagosa", "Passô", "Pêra Velha, Aldeia de Nacomba e Ariz", "Peva", "Rua", "Sarzedo", "Segões", "Sever", "Vilar"],
+        "Mortágua": ["Cercosa", "Cortegaça", "Espinho", "Mortágua, Vale de Remígio, Cortegaça e Almaça", "Pala", "Vale de Remígio"],
+        "Nelas": ["Canas de Senhorim", "Carvalhal Redondo e Aguieira", "Ferreirós do Dão", "Lapa do Lobo", "Moreira", "Nelas", "Póvoa de Santo António", "Santana da Azinha", "Senhorim", "Vilar Seco"],
+        "Oliveira de Frades": ["Arca e Varzielas", "Castanheira do Vouga", "Destriz", "Lafões", "Oliveira de Frades, Souto de Lafões e Sejães", "Pinheiro", "Ribeiradio", "São João da Serra", "São Vicente de Lafões", "Sejães", "Souto de Lafões", "Varzielas"],
+        "Penalva do Castelo": ["Antas e Ourozinho", "Castelo de Penalva", "Esmolfe", "Germil", "Ínsua", "Lusinde", "Matela", "Ourozinho", "Pindo", "Real", "Sezures", "Trancoso", "Vila Cova do Covelo/Ramílhe"],
+        "Penedono": ["Antas", "Beselga", "Castainço", "Granja", "Ourozinho", "Penela da Beira", "Penedono e Granja", "Póvoa de Penela", "Souto"],
+        "Resende": ["Anreade e São Romão de Aregos", "Barrô", "Cárquere", "Felgueiras e Feirão", "Freigil", "Miomães", "Ovadas", "Paus", "Resende", "São Cipriano", "São João de Fontoura", "São Martinho de Mouros", "São Romão de Aregos"],
+        "Santa Comba Dão": ["Couto do Mosteiro", "Nagozela", "Óvoa e Vimieiro", "Pinheiro de Ázere", "Santa Comba Dão e Couto do Mosteiro", "São João de Areias", "São Joaninho", "Treixedo e Nagozela", "Vimieiro"],
+        "São João da Pesqueira": ["Castanheiro do Sul", "Ervedosa do Douro", "Nagosa", "Paredes da Beira", "Riodades", "São João da Pesqueira e Várzea de Trevões", "Soutelo do Douro", "Trevões e Espinhosa", "Vale de Figueira", "Valongo dos Azeites", "Várzea de Trevões", "Vilarouco e Peredo dos Castelhanos"],
+        "São Pedro do Sul": ["Baiões", "Bordonhos", "Candal", "Carvalhais e Candal", "Figueiredo de Alva", "Manhouce", "Pinho", "Santa Cruz da Trapa e São Cristóvão de Lafões", "São Cristóvão de Lafões", "São Félix", "São Martinho das Moitas e Covas do Rio", "São Pedro do Sul, Várzea e Baiões", "Serrazes", "Sul", "Valadares", "Várzea", "Vila Maior"],
+        "Sátão": ["Águas Boas e Forles", "Avelal", "Ferreira de Aves", "Mioma", "Rio de Moinhos", "Romãs, Decermilo e São Miguel de Vila Boa", "São Miguel de Vila Boa", "Sátão", "Silvã de Cima"],
+        "Sernancelhe": ["Arnas", "Carregal", "Chosendo", "Cunha", "Escurquela", "Faia", "Ferreirim e Macieira", "Fonte Arcada e Escurquela", "Granja", "Macieira", "Penso e Freixinho", "Quintela", "Sernancelhe", "Vila da Ponte"],
+        "Tabuaço": ["Adorigo", "Arcos", "Barcos e Santa Leocádia", "Chavães", "Desejosa", "Granja do Tedo", "Longa", "Paradela", "Pinheiros", "Santa Leocádia", "Sendim", "Tabuaço", "Távora e Pereiro", "Vale de Figueira"],
+        "Tarouca": ["Dalvas", "Gouviães e Ucanha", "Granja Nova e Vila Chã da Beira", "Mondim da Beira", "Salzedas", "Tarouca e Dálvares", "Ucanha", "Várzea da Serra", "Vila Chã da Beira"],
+        "Tondela": ["Barreiro de Besteiros e Mosteiro de Fráguas", "Campo de Besteiros", "Canas de Santa Maria", "Caparrosa e Silvares", "Castelões", "Dardavaz", "Ferreirós do Dão", "Guardão", "Lajeosa do Dão", "Lobão da Beira", "Molelos", "Mosteiro de Fráguas", "Mouraz e Vila Nova da Rainha", "Nandufe", "Parada de Gonta", "Sabugosa", "Santiago de Besteiros", "São João do Monte e Mosteirinho", "Silvares", "Tonda", "Tondela e Nandufe", "Tourigo", "Vila Nova da Rainha"],
+        "Vila Nova de Paiva": ["Alhais", "Fráguas", "Pendilhe", "Queiriga", "Touro", "Vila Cova à Coelheira", "Vila Nova de Paiva, Alhais e Fráguas"],
+        "Viseu": ["Abraveses", "Barreiros e Cepões", "Boa Aldeia, Farminhão e Torredeita", "Bodiosa", "Calde", "Campo", "Cavernães", "Cepões", "Côta", "Coutos de Mamalte", "Farminhão", "Fausto", "Fragosela", "Lordosa", "Mundão", "Orgens", "Povolide", "Ranhados", "Repeses e São Salvador", "Ribafeita", "Rio de Loba", "Santos Evos", "São Cipriano", "São João de Lourosa", "São Pedro de France", "São Salvador", "Silgueiros", "Torredeita", "Viseu"]
+      },
+      "Região Autónoma dos Açores": {
+        "Angra do Heroísmo": ["Altares", "Cinco Ribeiras", "Doze Ribeiras", "Feteira", "Nossa Senhora da Conceição", "Porto Judeu", "Posto Santo", "Raminho", "Ribeirinha", "Santa Bárbara", "Santa Luzia", "São Bento", "São Mateus da Calheta", "São Pedro", "Sé", "Serreta", "Terra Chã", "Vila de São Sebastião"],
+        "Calheta (São Jorge)": ["Calheta", "Norte Pequeno", "Ribeira Seca", "Santo Antão", "Topo (Nossa Senhora das Neves)"],
+        "Corvo": ["Vila do Corvo"],
+        "Horta": ["Angústias", "Capelo", "Castelo Branco", "Cedros", "Feteira", "Flamengos", "Horta (Matriz)", "Pedro Miguel", "Praia do Almoxarife", "Praia do Norte", "Ribeirinha", "Salão"],
+        "Lagoa (São Miguel)": ["Água de Pau", "Cabouco", "Nossa Senhora do Rosário", "Santa Cruz", "Ribeira Chã"],
+        "Lajes das Flores": ["Fazenda", "Lajedo", "Lajes das Flores", "Lomba", "Mosteiro", "Fajã Grande", "Fajãzinha"],
+        "Lajes do Pico": ["Calheta de Nesquim", "Lajes do Pico", "Piedade", "Ribeiras", "São João", "Ribeirinha"],
+        "Madalena": ["Bandeiras", "Candelária", "Criação Velha", "Madalena", "São Caetano", "São Mateus"],
+        "Nordeste": ["Achada", "Achadinha", "Algarvia", "Fazenda", "Nordeste", "Santana", "Santo António de Nordestinho", "São José", "São Pedro de Nordestinho"],
+        "Ponta Delgada": ["Ajuda da Bretanha", "Arrifes", "Candelária", "Capelas", "Covoada", "Fajã de Baixo", "Fajã de Cima", "Fenais da Ajuda", "Fenais da Luz", "Ferreiros", "Ginetes", "Mosteiros", "Pilar da Bretanha", "Ponta Delgada (São José)", "Ponta Delgada (São Pedro)", "Ponta Delgada (São Sebastião)", "Relva", "Remédios", "Santa Bárbara", "Santa Clara", "Santo António", "São Roque", "São Vicente Ferreira", "Sete Cidades"],
+        "Povoação": ["Água Retorta", "Faial da Terra", "Furnas", "Nossa Senhora dos Remédios", "Povoação", "Ribeira Quente"],
+        "Praia da Vitória": ["Agualva", "Biscoitos", "Cabo da Praia", "Fonte do Bastardo", "Fontinhas", "Lajes", "Praia da Vitória (Santa Cruz)", "Quatro Ribeiras", "São Brás", "Vila Nova"],
+        "Ribeira Grande": ["Calhetas", "Conceição", "Fenais da Ajuda", "Lomba da Maia", "Lomba de São Pedro", "Maia", "Matriz", "Porto Formoso", "Ribeira Grande (Conceição)", "Ribeira Grande (Matriz)", "Ribeirinha", "Santa Bárbara", "São Brás", "São Pedro"],
+        "Santa Cruz da Flores": ["Caveira", "Cedros", "Ponta Delgada", "Santa Cruz das Flores"],
+        "Santa Cruz da Graciosa": ["Guadalupe", "Luz", "Santa Cruz da Graciosa", "São Mateus"],
+        "São Roque do Pico": ["Prainha", "Santa Luzia", "Santo Amaro", "São Roque do Pico"],
+        "Velas": ["Manadas", "Norte Grande", "Rosais", "Santo Amaro", "Urzelina", "Velas"],
+        "Vila do Porto": ["Almagreira", "Santa Bárbara", "Santo Espírito", "São Pedro", "Vila do Porto"]
+      },
+      "Região Autónoma da Madeira": {
+        "Calheta": ["Arco da Calheta", "Calheta", "Estreito da Calheta", "Fajã da Ovelha", "Jardim do Mar", "Paul do Mar", "Prazeres", "Vila da Calheta"],
+        "Câmara de Lobos": ["Câmara de Lobos", "Curral das Freiras", "Estreito de Câmara de Lobos", "Jardim da Serra", "Quinta Grande"],
+        "Funchal": ["Imaculado Coração de Maria", "Monte", "Santa Luzia", "Santa Maria Maior", "São Gonçalo", "São Martinho", "São Pedro", "São Roque", "Sé"],
+        "Machico": ["Água de Pena", "Caniçal", "Machico", "Porto da Cruz", "Santo António da Serra"],
+        "Ponta do Sol": ["Canhas", "Madalena do Mar", "Ponta do Sol"],
+        "Porto Moniz": ["Achadas da Cruz", "Porto Moniz", "Ribeira da Janela", "Seixal"],
+        "Porto Santo": ["Porto Santo"],
+        "Ribeira Brava": ["Campanário", "Ribeira Brava", "Serra de Água", "Tabua"],
+        "Santa Cruz": ["Camacha", "Caniço", "Gaula", "Santa Cruz", "Santo António da Serra"],
+        "Santana": ["Arco de São Jorge", "Faial", "Ilha", "Santana", "São Jorge", "Vila de Santana"],
+        "São Vicente": ["Boaventura", "Ponta Delgada", "São Vicente"]
+      }
+    };
+
+    const MARCAS_MODELOS = {
+      "Abarth": ["500", "595", "695", "124 Spider", "Outro / Other"],
+      "Alfa Romeo": ["Giulia", "Giulietta", "MiTo", "Stelvio", "Tonale", "156", "159", "Outro / Other"],
+      "Audi": ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "Q2", "Q3", "Q5", "Q7", "Q8", "TT", "Outro / Other"],
+      "BMW": ["Série 1", "Série 2", "Série 3", "Série 4", "Série 5", "Série 7", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "i3", "i4", "Outro / Other"],
+      "Citroën": ["C1", "C3", "C3 Aircross", "C4", "C4 Cactus", "C5", "C5 Aircross", "Berlingo", "Jumpy", "Outro / Other"],
+      "Dacia": ["Duster", "Jogger", "Logan", "Sandero", "Spring", "Outro / Other"],
+      "Fiat": ["500", "500X", "Panda", "Punto", "Tipo", "Doblo", "Fiorino", "Outro / Other"],
+      "Ford": ["Fiesta", "Focus", "Kuga", "Mondeo", "Puma", "Ranger", "Transit", "Outro / Other"],
+      "Honda": ["Civic", "CR-V", "HR-V", "Jazz", "CB", "CBR", "PCX", "Forza", "Outro / Other"],
+      "Hyundai": ["Bayon", "i10", "i20", "i30", "Kona", "Tucson", "Outro / Other"],
+      "Kia": ["Ceed", "Niro", "Picanto", "Rio", "Sportage", "Stonic", "Outro / Other"],
+      "Mazda": ["Mazda2", "Mazda3", "Mazda6", "CX-3", "CX-30", "CX-5", "Outro / Other"],
+      "Mercedes-Benz": ["Classe A", "Classe B", "Classe C", "Classe E", "Classe S", "CLA", "GLA", "GLB", "GLC", "GLE", "Sprinter", "Vito", "Outro / Other"],
+      "Mitsubishi": ["ASX", "Colt", "Eclipse Cross", "L200", "Outlander", "Space Star", "Outro / Other"],
+      "Nissan": ["Juke", "Micra", "Navara", "Qashqai", "X-Trail", "Outro / Other"],
+      "Opel": ["Astra", "Corsa", "Crossland", "Grandland", "Insignia", "Mokka", "Vivaro", "Outro / Other"],
+      "Peugeot": ["108", "206", "207", "208", "3008", "308", "5008", "508", "Partner", "Rifter", "Outro / Other"],
+      "Porsche": ["911", "Cayenne", "Macan", "Panamera", "Taycan", "Outro / Other"],
+      "Renault": ["Captur", "Clio", "Kadjar", "Megane", "Scenic", "Trafic", "Zoe", "Outro / Other"],
+      "Seat": ["Arona", "Ateca", "Ibiza", "Leon", "Tarraco", "Outro / Other"],
+      "Skoda": ["Fabia", "Kamiq", "Karoq", "Kodiaq", "Octavia", "Scala", "Superb", "Outro / Other"],
+      "Smart": ["ForTwo", "ForFour", "Outro / Other"],
+      "Suzuki": ["Jimny", "Swift", "SX4", "Vitara", "Outro / Other"],
+      "Tesla": ["Model 3", "Model S", "Model X", "Model Y", "Outro / Other"],
+      "Toyota": ["Aygo", "C-HR", "Corolla", "Hilux", "Land Cruiser", "RAV4", "Starlet", "Yaris", "Outro / Other"],
+      "Volkswagen": ["Amarok", "Arteon", "Golf", "Passat", "Polo", "T-Cross", "Tiguan", "Touareg", "Touran", "Up!", "Outro / Other"],
+      "Volvo": ["C40", "S60", "V40", "V60", "XC40", "XC60", "XC90", "Outro / Other"],
+      "Yamaha": ["MT-07", "MT-09", "Ténéré", "TMAX", "XMAX", "Outro / Other"],
+      "Kawasaki": ["Ninja", "Z800", "Z900", "ZXR", "Outro / Other"]
+    };
+
+    const CORES = [
+      "Branco / White", "Preto / Black", "Cinzento / Grey", "Prata / Silver",
+      "Azul / Blue", "Vermelho / Red", "Verde / Green", "Amarelo / Yellow",
+      "Castanho / Brown", "Bege / Beige", "Laranja / Orange", "Dourado / Gold"
+    ];
+
+    const TIPOS_DOC = [
+      "Cartão de Cidadão / Citizen Card",
+      "Passaporte / Passport",
+      "Título de Residência / Residence Permit",
+      "Carta de Condução / Driving Licence",
+      "Bilhete de Identidade / ID Card",
+      "Sem Documento / No Document"
+    ];
+
+    const ESTADOS_CIVIS = [
+      "Solteiro(a) / Single",
+      "Casado(a) / Married",
+      "União de Facto / Civil Union",
+      "Divorciado(a) / Divorced",
+      "Separado(a) / Separated",
+      "Viúvo(a) / Widowed"
     ];
 
     const PAISES = [
-      "África do Sul", "Alemanha", "Angola", "Arábia Saudita", "Argentina", "Austrália", "Áustria",
-      "Bélgica", "Bolívia", "Brasil", "Bulgária", "Cabo Verde", "Canadá", "Chile", "China", "Colômbia",
-      "Coreia do Sul", "Costa Rica", "Croácia", "Cuba", "Dinamarca", "Egito", "Emirados Árabes Unidos",
-      "Equador", "Eslováquia", "Eslovénia", "Espanha", "Estados Unidos", "Estónia", "Finlândia",
-      "França", "Grécia", "Guiné-Bissau", "Guiné Equatorial", "Hungria", "Índia", "Indonésia",
-      "Irlanda", "Islândia", "Israel", "Itália", "Japão", "Letónia", "Lituânia", "Luxemburgo",
-      "Macau", "Malásia", "Marrocos", "México", "Moçambique", "Moldávia", "Noruega", "Nova Zelândia",
-      "Países Baixos", "Paquistão", "Panamá", "Paraguai", "Peru", "Polónia", "Porto Rico", "Reino Unido",
-      "República Checa", "República Dominicana", "Roménia", "Rússia", "São Tomé e Príncipe", "Senegal",
-      "Sérvia", "Suécia", "Suíça", "Tailândia", "Timor-Leste", "Tunísia", "Turquia", "Ucrânia",
-      "Uruguai", "Venezuela", "Vietname", "Outro País"
+      "África do Sul / South Africa", "Alemanha / Germany", "Angola / Angola", "Argentina / Argentina",
+      "Austrália / Australia", "Áustria / Austria", "Bélgica / Belgium", "Brasil / Brazil",
+      "Cabo Verde / Cabo Verde", "Canadá / Canada", "China / China", "Colômbia / Colombia",
+      "Espanha / Spain", "Estados Unidos / United States", "França / France", "Guiné-Bissau / Guinea-Bissau",
+      "Índia / India", "Itália / Italy", "Luxemburgo / Luxembourg", "Moçambique / Mozambique",
+      "Nepal / Nepal", "Países Baixos / Netherlands", "Polónia / Poland", "Reino Unido / United Kingdom",
+      "Roménia / Romania", "São Tomé e Príncipe / Sao Tome and Principe", "Suíça / Switzerland",
+      "Ucrânia / Ukraine", "Venezuela / Venezuela", "Outro País / Other Country"
     ];
 
-    let registos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-    let geoCache = JSON.parse(localStorage.getItem(GEO_CACHE_KEY)) || { municipios: {}, freguesias: {} };
-    let pendenteGravacao = null;
-    let streamAtivo = null;
-    let workerOCR = null;
+    const CAMPOS_CONFIG_PADRAO = [
+      { key: "localOcorrencia", label: "Local da Ocorrência / Incident Location", visivel: true, altura: 40 },
+      { key: "qualidade", label: "Qualidade / Role", visivel: true, altura: 40 },
+      { key: "nuipc", label: "NUIPC / Ref.", visivel: true, altura: 40 },
+      { key: "viatura", label: "Viatura Associada / Associated Vehicle", visivel: true, altura: 40 },
+      { key: "matricula", label: "Matrícula / License Plate", visivel: true, altura: 40 },
+      { key: "marca", label: "Marca / Brand", visivel: true, altura: 40 },
+      { key: "modelo", label: "Modelo / Model", visivel: true, altura: 40 },
+      { key: "cor", label: "Cor / Color", visivel: true, altura: 40 },
+      { key: "nome", label: "Nome Completo / Full Name", visivel: true, altura: 40 },
+      { key: "dataNasc", label: "Data de Nascimento / Date of Birth", visivel: true, altura: 40 },
+      { key: "idade", label: "Idade Atual / Current Age", visivel: true, altura: 40 },
+      { key: "tipoDoc", label: "Tipo de Documento / Document Type", visivel: true, altura: 40 },
+      { key: "numDoc", label: "N.º do Documento / Document Number", visivel: true, altura: 40 },
+      { key: "validadeDoc", label: "Validade do Documento / Expiry Date", visivel: true, altura: 40 },
+      { key: "emissaoDoc", label: "Data de Emissão (Passaporte / T. Residência) / Issue Date", visivel: true, altura: 40 },
+      { key: "pai", label: "Filiação — Pai / Parentage — Father", visivel: true, altura: 40 },
+      { key: "mae", label: "Filiação — Mãe / Parentage — Mother", visivel: true, altura: 40 },
+      { key: "nif", label: "NIF / Tax ID", visivel: true, altura: 40 },
+      { key: "niss", label: "N.º Segurança Social / Social Security No.", visivel: true, altura: 40 },
+      { key: "utente", label: "N.º de Utente / Health No.", visivel: true, altura: 40 },
+      { key: "profissao", label: "Profissão / Occupation", visivel: true, altura: 40 },
+      { key: "estadoCivil", label: "Estado Civil / Marital Status", visivel: true, altura: 40 },
+      { key: "naturalidade", label: "Naturalidade / Place of Birth", visivel: true, altura: 40 },
+      { key: "morada", label: "Morada Completa / Full Address", visivel: true, altura: 40 },
+      { key: "contacto1", label: "Contacto 1 / Contact 1", visivel: true, altura: 40 },
+      { key: "contacto2", label: "Contacto 2 / Contact 2", visivel: true, altura: 40 }
+    ];
 
-    function salvarGeoCache() {
-      localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(geoCache));
-    }
+    let registos = JSON.parse(localStorage.getItem(DB_REGISTOS)) || [];
+    let cfg = JSON.parse(localStorage.getItem(DB_SETTINGS)) || {
+      campos: CAMPOS_CONFIG_PADRAO,
+      extras: []
+    };
+    let pendenteFaltas = null;
+    let streamCam = null;
+    let ocrWorker = null;
 
-    function atualizarRelogio() {
-      const agora = new Date();
-      document.getElementById('relogio').textContent =
-        `${agora.toLocaleDateString('pt-PT')} • ${agora.toLocaleTimeString('pt-PT')}`;
+    function salvarCfg() {
+      localStorage.setItem(DB_SETTINGS, JSON.stringify(cfg));
     }
 
     function mostrarToast(msg) {
@@ -674,380 +1191,385 @@
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function setStatus(msg) {
-      document.getElementById('scanStatus').textContent = msg;
+    function setEstado(msg) {
+      document.getElementById('estadoLeitura').textContent = msg;
     }
 
-    function mudarSeparador(alvo) {
-      const isReg = alvo === 'registo';
-      document.getElementById('tabBtnRegisto').classList.toggle('active', isReg);
-      document.getElementById('tabBtnHistorico').classList.toggle('active', !isReg);
-      document.getElementById('panelRegisto').classList.toggle('active', isReg);
-      document.getElementById('panelHistorico').classList.toggle('active', !isReg);
-      if (!isReg) renderizarHistorico();
+    function atualizarRelogio() {
+      const n = new Date();
+      document.getElementById('relogio').textContent =
+        `${n.toLocaleDateString('pt-PT')} • ${n.toLocaleTimeString('pt-PT')}`;
     }
 
-    function carregarContexto() {
-      const ctx = JSON.parse(localStorage.getItem(CONTEXT_KEY)) || {};
-      if (ctx.qualidade) document.getElementById('qualidade').value = ctx.qualidade;
-      if (ctx.nuipc) document.getElementById('nuipc').value = ctx.nuipc;
+    function abrirAba(nome) {
+      ['registo', 'historico', 'definicoes'].forEach(aba => {
+        document.getElementById('panel' + aba.charAt(0).toUpperCase() + aba.slice(1)).classList.toggle('active', aba === nome);
+        document.getElementById('btnTab' + aba.charAt(0).toUpperCase() + aba.slice(1)).classList.toggle('active', aba === nome);
+      });
+      if (nome === 'historico') renderizarHistorico();
+      if (nome === 'definicoes') renderizarDefinicoes();
     }
 
-    function salvarContexto() {
-      localStorage.setItem(CONTEXT_KEY, JSON.stringify({
+    function guardarContexto() {
+      localStorage.setItem(DB_CTX, JSON.stringify({
+        localOcorrencia: document.getElementById('localOcorrencia').value,
         qualidade: document.getElementById('qualidade').value,
-        nuipc: document.getElementById('nuipc').value.trim()
+        nuipc: document.getElementById('nuipc').value
       }));
     }
 
-    function popularPaises() {
-      const sel = document.getElementById('paisNaturalidade');
-      sel.innerHTML = '<option value="">— Selecionar país —</option>' +
-        PAISES.map(p => `<option value="${p}">${p}</option>`).join('');
+    function carregarContexto() {
+      const c = JSON.parse(localStorage.getItem(DB_CTX)) || {};
+      if (c.localOcorrencia) document.getElementById('localOcorrencia').value = c.localOcorrencia;
+      if (c.qualidade) document.getElementById('qualidade').value = c.qualidade;
+      if (c.nuipc) document.getElementById('nuipc').value = c.nuipc;
+    }
+
+    function popularOpcoesSimples(selectId, lista) {
+      const sel = document.getElementById(selectId);
+      sel.innerHTML = '<option value="">— Selecionar / Select —</option>' +
+        lista.map(v => `<option value="${v}">${v}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
+    }
+
+    function popularMarcas() {
+      const sel = document.getElementById('marcaSelect');
+      const marcas = Object.keys(MARCAS_MODELOS).sort((a, b) => a.localeCompare(b, 'pt'));
+      sel.innerHTML = '<option value="">— Marca / Brand —</option>' +
+        marcas.map(m => `<option value="${m}">${m}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
+      popularModelos('');
+    }
+
+    function popularModelos(marca) {
+      const sel = document.getElementById('modeloSelect');
+      const lista = MARCAS_MODELOS[marca] || [];
+      sel.innerHTML = '<option value="">— Modelo / Model —</option>' +
+        lista.filter(x => !x.startsWith('Outro')).map(mod => `<option value="${mod}">${mod}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
+    }
+
+    // Transforma o campo no próprio lugar ao escolher "Outro"
+    function tratarSeletorOutro(selectId, manualId, wrapId, placeholderTxt) {
+      const sel = document.getElementById(selectId);
+      const wrap = document.getElementById(wrapId);
+      const inp = document.getElementById(manualId);
+
+      if (selectId === 'marcaSelect' && sel.value !== 'Outro') {
+        popularModelos(sel.value);
+      }
+
+      if (sel.value === 'Outro') {
+        wrap.style.display = 'none';
+        inp.style.display = 'block';
+        inp.value = '';
+        inp.placeholder = `${placeholderTxt} (Manual)`;
+        inp.focus();
+      }
+    }
+
+    function voltarParaLista(selectId, manualId, wrapId) {
+      const sel = document.getElementById(selectId);
+      const wrap = document.getElementById(wrapId);
+      const inp = document.getElementById(manualId);
+      inp.style.display = 'none';
+      inp.value = '';
+      wrap.style.display = 'flex';
+      sel.value = '';
+    }
+
+    function obterValorCampoSeletorOuManual(selectId, manualId) {
+      const inp = document.getElementById(manualId);
+      if (inp && inp.style.display !== 'none') return inp.value.trim();
+      const val = document.getElementById(selectId).value;
+      return val === 'Outro' ? '' : val;
+    }
+
+    function aoMudarTipoMatricula() {
+      formatarMatricula();
+    }
+
+    function formatarMatricula() {
+      const tipo = document.getElementById('tipoMatricula').value;
+      const el = document.getElementById('matricula');
+      if (tipo === 'ESTRANGEIRA') {
+        el.value = el.value.toUpperCase();
+        return;
+      }
+      // Matrícula portuguesa: agrupa em blocos de 2 caracteres separados por '-'
+      const limpo = el.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+      const partes = [];
+      for (let i = 0; i < limpo.length; i += 2) partes.push(limpo.slice(i, i + 2));
+      el.value = partes.join('-');
     }
 
     function popularDistritos(prefix) {
       const sel = document.getElementById(`${prefix}Distrito`);
-      sel.innerHTML = '<option value="">— Selecionar distrito / região —</option>' +
-        DISTRITOS_PT.map(d => `<option value="${d}">${d}</option>`).join('') +
-        '<option value="Outro">Outro (Texto Manual)</option>';
+      const distritos = Object.keys(GEO_PT);
+      sel.innerHTML = '<option value="">— Distrito / District —</option>' +
+        distritos.map(d => `<option value="${d}">${d}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
       popularConcelhos(prefix, '');
     }
 
-    function extrairNomesLista(data) {
-      if (!Array.isArray(data)) return [];
-      return data
-        .map(item => {
-          if (typeof item === 'string') return item;
-          return item.nome || item.municipio || item.concelho || item.freguesia || item.name || '';
-        })
-        .filter(Boolean)
-        .sort((a, b) => a.localeCompare(b, 'pt'));
-    }
-
-    async function popularConcelhos(prefix, distrito) {
+    function popularConcelhos(prefix, distrito) {
       const selC = document.getElementById(`${prefix}Concelho`);
-      selC.innerHTML = '<option value="">— Selecionar concelho —</option>';
-
-      if (!distrito || distrito === 'Outro') {
-        selC.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
-        popularFreguesias(prefix, '');
-        return;
-      }
-
-      if (geoCache.municipios[distrito]) {
-        selC.innerHTML += geoCache.municipios[distrito].map(c => `<option value="${c}">${c}</option>`).join('') +
-          '<option value="Outro">Outro (Texto Manual)</option>';
-        popularFreguesias(prefix, '');
-        return;
-      }
-
-      try {
-        const res = await fetch(`https://json.geoapi.pt/distrito/${encodeURIComponent(distrito)}/municipios`);
-        if (res.ok) {
-          const lista = extrairNomesLista(await res.json());
-          geoCache.municipios[distrito] = lista;
-          salvarGeoCache();
-          selC.innerHTML += lista.map(c => `<option value="${c}">${c}</option>`).join('') +
-            '<option value="Outro">Outro (Texto Manual)</option>';
-        } else {
-          selC.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
-        }
-      } catch (_) {
-        selC.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
-      }
-      popularFreguesias(prefix, '');
+      const concelhos = distrito && GEO_PT[distrito] ? Object.keys(GEO_PT[distrito]).sort((a, b) => a.localeCompare(b, 'pt')) : [];
+      selC.innerHTML = '<option value="">— Concelho / Municipality —</option>' +
+        concelhos.map(c => `<option value="${c}">${c}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
+      popularFreguesias(prefix, '', '');
     }
 
-    async function popularFreguesias(prefix, concelho) {
+    function popularFreguesias(prefix, distrito, concelho) {
       const selF = document.getElementById(`${prefix}Freguesia`);
-      selF.innerHTML = '<option value="">— Selecionar freguesia —</option>';
+      const freguesias = (distrito && concelho && GEO_PT[distrito] && GEO_PT[distrito][concelho])
+        ? [...GEO_PT[distrito][concelho]].sort((a, b) => a.localeCompare(b, 'pt'))
+        : [];
+      selF.innerHTML = '<option value="">— Freguesia / Parish —</option>' +
+        freguesias.map(f => `<option value="${f}">${f}</option>`).join('') +
+        '<option value="Outro">Outro / Other (Manual)</option>';
+    }
 
-      if (!concelho || concelho === 'Outro') {
-        selF.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
-        return;
-      }
+    function ativarManualGeo(prefix, nivel) {
+      const cap = nivel.charAt(0).toUpperCase() + nivel.slice(1);
+      const wrap = document.getElementById(`wrap${prefix.charAt(0).toUpperCase() + prefix.slice(1)}${cap}`);
+      const inp = document.getElementById(`${prefix}${cap}Manual`);
+      wrap.style.display = 'none';
+      inp.style.display = 'block';
+      inp.value = '';
+      inp.focus();
+    }
 
-      if (geoCache.freguesias[concelho]) {
-        selF.innerHTML += geoCache.freguesias[concelho].map(f => `<option value="${f}">${f}</option>`).join('') +
-          '<option value="Outro">Outro (Texto Manual)</option>';
-        return;
-      }
+    function aoMudarGeo(prefix, nivel) {
+      const pCap = prefix.charAt(0).toUpperCase() + prefix.slice(1);
+      const dVal = document.getElementById(`${prefix}Distrito`).value;
+      const cVal = document.getElementById(`${prefix}Concelho`).value;
+      const fVal = document.getElementById(`${prefix}Freguesia`).value;
 
-      try {
-        const res = await fetch(`https://json.geoapi.pt/municipio/${encodeURIComponent(concelho)}/freguesias`);
-        if (res.ok) {
-          const lista = extrairNomesLista(await res.json());
-          geoCache.freguesias[concelho] = lista;
-          salvarGeoCache();
-          selF.innerHTML += lista.map(f => `<option value="${f}">${f}</option>`).join('') +
-            '<option value="Outro">Outro (Texto Manual)</option>';
+      if (nivel === 'distrito') {
+        if (dVal === 'Outro') {
+          ativarManualGeo(prefix, 'distrito');
+          popularConcelhos(prefix, '');
         } else {
-          selF.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
+          popularConcelhos(prefix, dVal);
         }
-      } catch (_) {
-        selF.innerHTML += '<option value="Outro">Outro (Texto Manual)</option>';
-      }
-    }
-
-    function atualizarCaixaManualCascata(prefix) {
-      const d = document.getElementById(`${prefix}Distrito`).value;
-      const c = document.getElementById(`${prefix}Concelho`).value;
-      const f = document.getElementById(`${prefix}Freguesia`).value;
-      const temOutro = (d === 'Outro' || c === 'Outro' || f === 'Outro');
-
-      if (prefix === 'nat') {
-        document.getElementById('natManualWrap').style.display = temOutro ? 'block' : 'none';
-        if (temOutro) document.getElementById('natManual').focus();
-      } else {
-        if (temOutro) {
-          document.getElementById('morManualWrap').style.display = 'block';
-          document.getElementById('morManual').focus();
+      } else if (nivel === 'concelho') {
+        if (cVal === 'Outro') {
+          ativarManualGeo(prefix, 'concelho');
+          popularFreguesias(prefix, '', '');
+        } else {
+          popularFreguesias(prefix, dVal, cVal);
+        }
+      } else if (nivel === 'freguesia') {
+        if (fVal === 'Outro') {
+          ativarManualGeo(prefix, 'freguesia');
         }
       }
+      void pCap;
     }
 
-    function aoMudarDistrito(prefix) {
-      const val = document.getElementById(`${prefix}Distrito`).value;
-      atualizarCaixaManualCascata(prefix);
-      popularConcelhos(prefix, val);
+    function lerGeoValor(prefix, nivel) {
+      const cap = nivel.charAt(0).toUpperCase() + nivel.slice(1);
+      const inp = document.getElementById(`${prefix}${cap}Manual`);
+      if (inp && inp.style.display !== 'none') return inp.value.trim();
+      const val = document.getElementById(`${prefix}${cap}`).value;
+      return val === 'Outro' ? '' : val;
     }
 
-    function aoMudarConcelho(prefix) {
-      const val = document.getElementById(`${prefix}Concelho`).value;
-      atualizarCaixaManualCascata(prefix);
-      popularFreguesias(prefix, val);
-    }
-
-    function aoMudarFreguesia(prefix) {
-      atualizarCaixaManualCascata(prefix);
-    }
-
-    function alternarOrigemNaturalidade() {
-      const isEstrangeiro = document.getElementById('tipoNaturalidade').value === 'ESTRANGEIRO';
-      document.getElementById('campoPaisNat').style.display = isEstrangeiro ? 'block' : 'none';
-      document.getElementById('blocoNaturalidadePT').style.display = isEstrangeiro ? 'none' : 'block';
-      if (isEstrangeiro) document.getElementById('natManualWrap').style.display = 'none';
-    }
-
-    function toggleMoradaManualTotal() {
-      const manualBox = document.getElementById('morManualWrap');
-      const cascataBox = document.getElementById('blocoMoradaCascata');
-      const abrir = manualBox.style.display === 'none';
-      manualBox.style.display = abrir ? 'block' : 'none';
-      cascataBox.style.display = abrir ? 'none' : 'block';
-      if (abrir) document.getElementById('morManual').focus();
-    }
-
-    async function preencherMoradaGPS() {
-      if (!navigator.geolocation) {
-        alert('Geolocalização não disponível neste dispositivo.');
-        return;
-      }
-      setStatus('A obter coordenadas GPS...');
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          const res = await fetch(`https://json.geoapi.pt/gps/${latitude},${longitude}`);
-          if (res.ok) {
-            const info = await res.json();
-            document.getElementById('morManualWrap').style.display = 'none';
-            document.getElementById('blocoMoradaCascata').style.display = 'block';
-
-            if (info.distrito) {
-              const selD = document.getElementById('morDistrito');
-              const matchD = Array.from(selD.options).find(o => o.value.toLowerCase().includes(info.distrito.toLowerCase()));
-              if (matchD) {
-                selD.value = matchD.value;
-                await popularConcelhos('mor', matchD.value);
-              }
-            }
-            if (info.concelho) {
-              const selC = document.getElementById('morConcelho');
-              const matchC = Array.from(selC.options).find(o => o.value.toLowerCase().includes(info.concelho.toLowerCase()));
-              if (matchC) {
-                selC.value = matchC.value;
-                await popularFreguesias('mor', matchC.value);
-              }
-            }
-            if (info.freguesia) {
-              const selF = document.getElementById('morFreguesia');
-              const matchF = Array.from(selF.options).find(o => o.value.toLowerCase().includes(info.freguesia.toLowerCase()));
-              if (matchF) selF.value = matchF.value;
-            }
-            const cp = info.codigo_postal || '';
-            const rua = [info.rua || '', cp].filter(Boolean).join(', ');
-            if (rua) document.getElementById('morRuaCP').value = rua;
-
-            setStatus(`GPS aplicado (${latitude.toFixed(5)}, ${longitude.toFixed(5)}).`);
-            mostrarToast('Morada GPS preenchida!');
-          }
-        } catch (_) {
-          document.getElementById('morManualWrap').style.display = 'block';
-          document.getElementById('morManual').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-          setStatus('Coordenadas GPS registadas em texto manual.');
-        }
-      }, () => {
-        setStatus('Sem permissão ou sinal GPS.');
-      }, { enableHighAccuracy: true, timeout: 10000 });
+    function alternarNaturalidade() {
+      const est = document.getElementById('origemNat').value === 'ESTRANGEIRO';
+      document.getElementById('boxPaisNat').style.display = est ? 'block' : 'none';
+      document.getElementById('boxNatPT').style.display = est ? 'none' : 'grid';
     }
 
     function calcularIdade() {
-      const val = document.getElementById('dataNasc').value;
+      const v = document.getElementById('dataNasc').value;
       const out = document.getElementById('idade');
-      if (!val) { out.value = ''; return; }
-      const nasc = new Date(val + 'T00:00:00');
-      if (isNaN(nasc.getTime())) { out.value = ''; return; }
-      const hoje = new Date();
-      let anos = hoje.getFullYear() - nasc.getFullYear();
-      const m = hoje.getMonth() - nasc.getMonth();
-      if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) anos--;
-      out.value = anos >= 0 ? `${anos} anos` : '';
+      if (!v) { out.value = ''; return; }
+      const n = new Date(v + 'T00:00:00');
+      if (isNaN(n.getTime())) { out.value = ''; return; }
+      const h = new Date();
+      let a = h.getFullYear() - n.getFullYear();
+      const m = h.getMonth() - n.getMonth();
+      if (m < 0 || (m === 0 && h.getDate() < n.getDate())) a--;
+      out.value = a >= 0 ? `${a} anos` : '';
     }
 
     function validarNIFPT(nif) {
-      const limpo = (nif || '').replace(/\D/g, '');
-      if (limpo.length !== 9) return { valido: false, motivo: 'Deve ter 9 dígitos' };
-      if (!/^[12356789]/.test(limpo)) return { valido: false, motivo: 'Primeiro dígito inválido' };
+      const s = (nif || '').replace(/\D/g, '');
+      if (s.length !== 9 || !/^[12356789]/.test(s)) return false;
       let soma = 0;
-      for (let i = 0; i < 8; i++) soma += parseInt(limpo[i], 10) * (9 - i);
-      const resto = soma % 11;
-      const esperado = (resto === 0 || resto === 1) ? 0 : (11 - resto);
-      const real = parseInt(limpo[8], 10);
-      if (esperado !== real) return { valido: false, motivo: `Dígito de controlo inválido (esperado ${esperado})` };
-      return { valido: true, motivo: 'NIF válido' };
+      for (let i = 0; i < 8; i++) soma += parseInt(s[i], 10) * (9 - i);
+      const r = soma % 11;
+      const esp = (r === 0 || r === 1) ? 0 : (11 - r);
+      return esp === parseInt(s[8], 10);
     }
 
-    function validarNIFUI() {
-      const val = document.getElementById('nif').value.replace(/\D/g, '');
-      document.getElementById('nif').value = val;
-      const fb = document.getElementById('nifFeedback');
-      if (!val) { fb.textContent = ''; fb.className = 'nif-feedback'; return; }
-      const res = validarNIFPT(val);
-      fb.textContent = res.valido ? '✓ NIF válido' : `✕ ${res.motivo}`;
-      fb.className = `nif-feedback ${res.valido ? 'nif-ok' : 'nif-err'}`;
+    function validarNIF() {
+      const v = document.getElementById('nif').value.replace(/\D/g, '');
+      document.getElementById('nif').value = v;
+      const msg = document.getElementById('nifMsg');
+      if (!v) { msg.textContent = ''; msg.className = 'nif-status'; return; }
+      const ok = validarNIFPT(v);
+      msg.textContent = ok ? '✓ NIF válido / Valid Tax ID' : '✕ NIF inválido / Invalid Tax ID';
+      msg.className = `nif-status ${ok ? 'nif-valid' : 'nif-invalid'}`;
     }
 
-    async function obterWorkerOCR() {
-      if (workerOCR) return workerOCR;
-      setStatus('A carregar OCR no dispositivo (apenas na 1.ª utilização)...');
-      workerOCR = await Tesseract.createWorker('por+eng');
-      return workerOCR;
+    // GPS para Morada Completa ou Local da Ocorrência
+    function preencherGPS(destino) {
+      if (!navigator.geolocation) {
+        alert('GPS não suportado neste dispositivo.');
+        return;
+      }
+      setEstado('A obter localização GPS...');
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&addressdetails=1`;
+          const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+          if (res.ok) {
+            const data = await res.json();
+            const addr = data.address || {};
+            const rua = addr.road || addr.pedestrian || addr.path || '';
+            const porta = addr.house_number || '';
+            const cp = addr.postcode || '';
+            const freg = addr.suburb || addr.neighbourhood || addr.village || '';
+            const conc = addr.city || addr.town || addr.municipality || addr.county || '';
+            const dist = addr.state || addr.region || '';
+
+            if (destino === 'ocorrencia') {
+              const txtLoc = [rua, porta, cp, freg, conc].filter(Boolean).join(', ') || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+              document.getElementById('localOcorrencia').value = txtLoc;
+              guardarContexto();
+              setEstado('Local da ocorrência preenchido por GPS.');
+              mostrarToast('GPS aplicado ao local!');
+              return;
+            }
+
+            if (rua) document.getElementById('morRua').value = rua;
+            if (porta) document.getElementById('morPorta').value = porta;
+            if (cp) document.getElementById('morCP').value = cp;
+
+            if (dist) {
+              const selD = document.getElementById('morDistrito');
+              const optD = Array.from(selD.options).find(o => o.value && dist.toLowerCase().includes(o.value.toLowerCase()));
+              if (optD) {
+                selD.value = optD.value;
+                popularConcelhos('mor', optD.value);
+              }
+            }
+            if (conc) {
+              const selC = document.getElementById('morConcelho');
+              const optC = Array.from(selC.options).find(o => o.value && conc.toLowerCase().includes(o.value.toLowerCase()));
+              if (optC) {
+                selC.value = optC.value;
+                popularFreguesias('mor', document.getElementById('morDistrito').value, optC.value);
+              }
+            }
+            if (freg) {
+              const selF = document.getElementById('morFreguesia');
+              const optF = Array.from(selF.options).find(o => o.value && freg.toLowerCase().includes(o.value.toLowerCase()));
+              if (optF) selF.value = optF.value;
+            }
+            setEstado(`GPS obtido (${latitude.toFixed(5)}, ${longitude.toFixed(5)}). Edite se necessário.`);
+            mostrarToast('Morada GPS preenchida!');
+          }
+        } catch (_) {
+          if (destino === 'ocorrencia') {
+            document.getElementById('localOcorrencia').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          } else {
+            document.getElementById('morRua').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          }
+          setEstado('Coordenadas GPS registadas.');
+        }
+      }, () => {
+        setEstado('Permissão GPS negada ou sem sinal.');
+      }, { enableHighAccuracy: true, timeout: 10000 });
     }
 
-    async function abrirCameraCaptura() {
+    // OCR / MRZ
+    async function obterOCR() {
+      if (ocrWorker) return ocrWorker;
+      setEstado('A iniciar OCR local...');
+      ocrWorker = await Tesseract.createWorker('por+eng');
+      return ocrWorker;
+    }
+
+    async function abrirCamera() {
       try {
-        pararCamera();
-        const video = document.getElementById('videoCam');
-        streamAtivo = await navigator.mediaDevices.getUserMedia({
+        fecharCamera();
+        const vid = document.getElementById('videoPreview');
+        streamCam = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
         });
-        video.srcObject = streamAtivo;
-        video.style.display = 'block';
-        document.getElementById('controlesCamera').style.display = 'grid';
-        setStatus('Alinhe o documento com boa luz e toque num botão de captura.');
+        vid.srcObject = streamCam;
+        vid.style.display = 'block';
+        document.getElementById('barraCamera').style.display = 'grid';
+        setEstado('Aponte ao documento e toque em Ler MRZ ou OCR Completo.');
       } catch (_) {
-        setStatus('Não foi possível abrir a câmara. Verifique as permissões do navegador.');
+        setEstado('Erro ao aceder à câmara.');
       }
     }
 
-    function pararCamera() {
-      if (streamAtivo) {
-        streamAtivo.getTracks().forEach(t => t.stop());
-        streamAtivo = null;
+    function fecharCamera() {
+      if (streamCam) {
+        streamCam.getTracks().forEach(t => t.stop());
+        streamCam = null;
       }
-      const v = document.getElementById('videoCam');
-      v.style.display = 'none';
-      v.srcObject = null;
-      document.getElementById('controlesCamera').style.display = 'none';
+      const vid = document.getElementById('videoPreview');
+      vid.style.display = 'none';
+      vid.srcObject = null;
+      document.getElementById('barraCamera').style.display = 'none';
     }
 
-    function converterDataMRZ(yymmdd, isFuture = false) {
+    function dataMRZparaISO(yymmdd, futuro = false) {
       if (!/^\d{6}$/.test(yymmdd)) return '';
       const yy = parseInt(yymmdd.slice(0, 2), 10);
       const mm = yymmdd.slice(2, 4);
       const dd = yymmdd.slice(4, 6);
-      const ano2D = new Date().getFullYear() % 100;
-      const yyyy = isFuture
-        ? (yy <= ano2D + 15 ? 2000 + yy : 1900 + yy)
-        : (yy <= ano2D ? 2000 + yy : 1900 + yy);
+      const cur2 = new Date().getFullYear() % 100;
+      const yyyy = futuro ? (yy <= cur2 + 15 ? 2000 + yy : 1900 + yy) : (yy <= cur2 ? 2000 + yy : 1900 + yy);
       return `${yyyy}-${mm}-${dd}`;
     }
 
-    function formatarNomeMRZ(raw) {
-      const [apelidos, nomes] = raw.split('<<');
-      const full = `${(nomes || '').replace(/</g, ' ')} ${(apelidos || '').replace(/</g, ' ')}`
-        .replace(/\s+/g, ' ').trim().toLowerCase();
+    function nomeMRZ(raw) {
+      const [apel, nom] = raw.split('<<');
+      const full = `${(nom || '').replace(/</g, ' ')} ${(apel || '').replace(/</g, ' ')}`.replace(/\s+/g, ' ').trim().toLowerCase();
       return full.replace(/\b\w/g, c => c.toUpperCase());
     }
 
-    function tentarParseMRZ(texto) {
-      const linhas = texto.toUpperCase().replace(/[^A-Z0-9<\n]/g, '')
-        .split('\n').map(l => l.trim()).filter(l => l.includes('<') && l.length >= 25);
+    function processarTextoOCR(txt) {
+      const linhas = txt.split('\n').map(l => l.trim()).filter(Boolean);
+      const mrzLinhas = txt.toUpperCase().replace(/[^A-Z0-9<\n]/g, '').split('\n').map(l => l.trim()).filter(l => l.includes('<') && l.length >= 25);
 
-      const td1 = linhas.filter(l => l.length >= 25 && l.length <= 34);
+      const td1 = mrzLinhas.filter(l => l.length >= 25 && l.length <= 34);
       if (td1.length >= 3) {
         const l1 = td1[0].padEnd(30, '<').slice(0, 30);
         const l2 = td1[1].padEnd(30, '<').slice(0, 30);
         const l3 = td1[2].padEnd(30, '<').slice(0, 30);
-        return {
-          nome: formatarNomeMRZ(l3),
-          numDoc: l1.slice(5, 14).replace(/</g, '').trim(),
-          dataNasc: converterDataMRZ(l2.slice(0, 6), false),
-          validadeDoc: converterDataMRZ(l2.slice(8, 14), true)
-        };
+        document.getElementById('nome').value = nomeMRZ(l3);
+        document.getElementById('numDoc').value = l1.slice(5, 14).replace(/</g, '').trim();
+        const dn = dataMRZparaISO(l2.slice(0, 6), false);
+        if (dn) { document.getElementById('dataNasc').value = dn; calcularIdade(); }
+        const val = dataMRZparaISO(l2.slice(8, 14), true);
+        if (val) document.getElementById('validadeDoc').value = val;
       }
 
-      const td3 = linhas.filter(l => l.length >= 38);
-      if (td3.length >= 2) {
-        const l1 = td3[0].padEnd(44, '<').slice(0, 44);
-        const l2 = td3[1].padEnd(44, '<').slice(0, 44);
-        return {
-          nome: formatarNomeMRZ(l1.slice(5)),
-          numDoc: l2.slice(0, 9).replace(/</g, '').trim(),
-          dataNasc: converterDataMRZ(l2.slice(13, 19), false),
-          validadeDoc: converterDataMRZ(l2.slice(21, 27), true)
-        };
-      }
-      return null;
-    }
-
-    function dataPTparaISO(ddmmyyyy) {
-      const m = ddmmyyyy.match(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{4})\b/);
-      if (!m) return '';
-      return `${m[3]}-${m[2]}-${m[1]}`;
-    }
-
-    function aplicarDadosOCR(textoBruto) {
-      const mrz = tentarParseMRZ(textoBruto);
-      if (mrz) {
-        if (mrz.nome) document.getElementById('nome').value = mrz.nome;
-        if (mrz.numDoc) document.getElementById('numDoc').value = mrz.numDoc;
-        if (mrz.dataNasc) {
-          document.getElementById('dataNasc').value = mrz.dataNasc;
-          calcularIdade();
-        }
-        if (mrz.validadeDoc) document.getElementById('validadeDoc').value = mrz.validadeDoc;
-      }
-
-      const linhas = textoBruto.split('\n').map(l => l.trim()).filter(Boolean);
-
-      // Datas DD/MM/AAAA
-      const datas = Array.from(textoBruto.matchAll(/\b\d{2}[\/.-]\d{2}[\/.-]\d{4}\b/g)).map(x => x[0]);
+      const datas = Array.from(txt.matchAll(/\b(\d{2})[\/.-](\d{2})[\/.-](\d{4})\b/g)).map(m => `${m[3]}-${m[2]}-${m[1]}`);
       if (!document.getElementById('dataNasc').value && datas[0]) {
-        document.getElementById('dataNasc').value = dataPTparaISO(datas[0]);
+        document.getElementById('dataNasc').value = datas[0];
         calcularIdade();
       }
       if (!document.getElementById('validadeDoc').value && datas.length > 1) {
-        document.getElementById('validadeDoc').value = dataPTparaISO(datas[datas.length - 1]);
+        document.getElementById('validadeDoc').value = datas[datas.length - 1];
       }
 
-      // Sequências numéricas de 9 dígitos (NIF / NISS / Utente)
-      const nums9 = Array.from(textoBruto.matchAll(/\b([12356789]\d{8})\b/g)).map(x => x[1]);
+      const nums9 = Array.from(txt.matchAll(/\b([12356789]\d{8})\b/g)).map(m => m[1]);
       for (const n of nums9) {
-        if (!document.getElementById('nif').value && validarNIFPT(n).valido) {
+        if (!document.getElementById('nif').value && validarNIFPT(n)) {
           document.getElementById('nif').value = n;
-          validarNIFUI();
+          validarNIF();
         } else if (!document.getElementById('niss').value && /^[12]\d{8}$/.test(n)) {
           document.getElementById('niss').value = n;
         } else if (!document.getElementById('utente').value) {
@@ -1055,342 +1577,436 @@
         }
       }
 
-      // Filiação
       const idxFil = linhas.findIndex(l => /filia[çc][ãa]o|pai|m[ãa]e/i.test(l));
-      if (idxFil !== -1 && !document.getElementById('filiacao').value) {
-        const valFil = [linhas[idxFil].replace(/filia[çc][ãa]o[:\s-]*/i, ''), linhas[idxFil + 1] || '']
-          .join(' ').trim();
-        if (valFil) document.getElementById('filiacao').value = valFil;
-      }
-
-      // Naturalidade / Morada
-      const idxNat = linhas.findIndex(l => /naturalidade|natural de|nascido/i.test(l));
-      if (idxNat !== -1 && !document.getElementById('natManual').value) {
-        document.getElementById('natManualWrap').style.display = 'block';
-        document.getElementById('natManual').value = linhas[idxNat].replace(/naturalidade[:\s-]*/i, '').trim() || (linhas[idxNat + 1] || '');
-      }
-
-      const idxMor = linhas.findIndex(l => /morada|endere[çc]o|rua|av\.|avenida|\b\d{4}-\d{3}\b/i.test(l));
-      if (idxMor !== -1 && !document.getElementById('morRuaCP').value && !document.getElementById('morManual').value) {
-        document.getElementById('morRuaCP').value = [linhas[idxMor], linhas[idxMor + 1] || ''].join(', ').trim();
+      if (idxFil !== -1) {
+        const blocoFil = [linhas[idxFil], linhas[idxFil + 1] || ''].join(' ');
+        const partes = blocoFil.split(/\s+e\s+/i);
+        if (partes[0] && !document.getElementById('pai').value) {
+          document.getElementById('pai').value = partes[0].replace(/filia[çc][ãa]o[:\s-]*/i, '').trim();
+        }
+        if (partes[1] && !document.getElementById('mae').value) {
+          document.getElementById('mae').value = partes[1].trim();
+        }
       }
     }
 
-    async function capturarFrameAgora() {
-      const video = document.getElementById('videoCam');
-      if (!streamAtivo || video.readyState < 2) return;
-      const worker = await obterWorkerOCR();
-      setStatus('A ler zona inferior (MRZ)...');
-      const canvas = document.getElementById('canvasWork');
-      const ctx = canvas.getContext('2d');
-      canvas.width = video.videoWidth;
-      canvas.height = Math.floor(video.videoHeight * 0.45);
-      ctx.drawImage(video, 0, Math.floor(video.videoHeight * 0.55), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
-
-      const { data } = await worker.recognize(canvas);
-      aplicarDadosOCR(data.text);
-      pararCamera();
-      setStatus('Leitura concluída. Confirme todos os campos.');
-      mostrarToast('Dados extraídos!');
+    async function capturarZonaMRZ() {
+      const vid = document.getElementById('videoPreview');
+      if (!streamCam || vid.readyState < 2) return;
+      const w = await obterOCR();
+      setEstado('A ler zona MRZ...');
+      const c = document.getElementById('canvasOculto');
+      c.width = vid.videoWidth;
+      c.height = Math.floor(vid.videoHeight * 0.45);
+      c.getContext('2d').drawImage(vid, 0, Math.floor(vid.videoHeight * 0.55), c.width, c.height, 0, 0, c.width, c.height);
+      const { data } = await w.recognize(c);
+      processarTextoOCR(data.text);
+      fecharCamera();
+      setEstado('Leitura MRZ concluída.');
+      mostrarToast('Dados MRZ preenchidos!');
     }
 
-    async function capturarFotoCompletaCamera() {
-      const video = document.getElementById('videoCam');
-      if (!streamAtivo || video.readyState < 2) return;
-      const worker = await obterWorkerOCR();
-      setStatus('A processar documento completo por OCR...');
-      const canvas = document.getElementById('canvasWork');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0);
-
-      const { data } = await worker.recognize(canvas);
-      aplicarDadosOCR(data.text);
-      pararCamera();
-      setStatus('OCR concluído. Confirme os campos preenchidos.');
+    async function capturarFotoOCR() {
+      const vid = document.getElementById('videoPreview');
+      if (!streamCam || vid.readyState < 2) return;
+      const w = await obterOCR();
+      setEstado('A processar OCR completo...');
+      const c = document.getElementById('canvasOculto');
+      c.width = vid.videoWidth;
+      c.height = vid.videoHeight;
+      c.getContext('2d').drawImage(vid, 0, 0);
+      const { data } = await w.recognize(c);
+      processarTextoOCR(data.text);
+      fecharCamera();
+      setEstado('OCR concluído.');
       mostrarToast('OCR concluído!');
     }
 
-    async function processarFotoOCR(ev) {
-      const file = ev.target.files[0];
-      if (!file) return;
+    async function lerImagemArquivo(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
       try {
-        const worker = await obterWorkerOCR();
-        setStatus('A processar fotografia no dispositivo...');
-        const url = URL.createObjectURL(file);
-        const { data } = await worker.recognize(url);
+        const w = await obterOCR();
+        setEstado('A processar imagem...');
+        const url = URL.createObjectURL(f);
+        const { data } = await w.recognize(url);
         URL.revokeObjectURL(url);
-        aplicarDadosOCR(data.text);
-        setStatus('OCR concluído. Confirme os campos antes de gravar.');
+        processarTextoOCR(data.text);
+        setEstado('OCR concluído.');
         mostrarToast('OCR concluído!');
-      } catch (_) {
-        setStatus('Erro ao ler a imagem.');
       } finally {
         ev.target.value = '';
       }
     }
 
-    function obterResumoNaturalidade() {
-      if (document.getElementById('tipoNaturalidade').value === 'ESTRANGEIRO') {
-        const pais = document.getElementById('paisNaturalidade').value.trim();
-        return { preenchido: Boolean(pais), texto: pais ? `País: ${pais}` : '' };
+    function obterExtrasValores() {
+      const out = {};
+      for (const ex of cfg.extras) {
+        const el = document.getElementById(`extra_${ex.id}`);
+        out[ex.id] = el ? el.value.trim() : '';
       }
-      const manual = document.getElementById('natManual').value.trim();
-      const d = document.getElementById('natDistrito').value;
-      const c = document.getElementById('natConcelho').value;
-      const f = document.getElementById('natFreguesia').value;
-      const partes = [f, c, d].filter(x => x && x !== 'Outro');
-      if (manual) partes.push(manual);
-      return { preenchido: partes.length > 0, texto: partes.join(', ') };
+      return out;
     }
 
-    function obterResumoMorada() {
-      const manual = document.getElementById('morManual').value.trim();
-      const manualVisivel = document.getElementById('morManualWrap').style.display !== 'none';
-      if (manualVisivel) {
-        return { preenchido: Boolean(manual), texto: manual };
-      }
-      const rua = document.getElementById('morRuaCP').value.trim();
-      const d = document.getElementById('morDistrito').value;
-      const c = document.getElementById('morConcelho').value;
-      const f = document.getElementById('morFreguesia').value;
-      const partes = [rua, f, c, d].filter(x => x && x !== 'Outro');
-      return { preenchido: partes.length > 0, texto: partes.join(' • ') };
-    }
-
-    function recolherDadosFormulario() {
+    function recolherRegisto() {
       const agora = new Date();
-      const isoDate = agora.toISOString().slice(0, 10);
-      const nat = obterResumoNaturalidade();
-      const mor = obterResumoMorada();
+      const natEst = document.getElementById('origemNat').value === 'ESTRANGEIRO';
+      const paisNat = document.getElementById('paisNat').value.trim();
+      const natD = lerGeoValor('nat', 'distrito');
+      const natC = lerGeoValor('nat', 'concelho');
+      const natF = lerGeoValor('nat', 'freguesia');
+      const natTexto = natEst ? (paisNat ? `País: ${paisNat}` : '') : [natF, natC, natD].filter(Boolean).join(', ');
+
+      const morD = lerGeoValor('mor', 'distrito');
+      const morC = lerGeoValor('mor', 'concelho');
+      const morF = lerGeoValor('mor', 'freguesia');
+      const morRua = document.getElementById('morRua').value.trim();
+      const morPorta = document.getElementById('morPorta').value.trim();
+      const morAndar = document.getElementById('morAndar').value.trim();
+      const morCP = document.getElementById('morCP').value.trim();
+      const morTexto = [morRua, morPorta ? `n.º ${morPorta}` : '', morAndar, morCP, morF, morC, morD].filter(Boolean).join(', ');
+
+      const pai = document.getElementById('pai').value.trim();
+      const mae = document.getElementById('mae').value.trim();
+      const tipoDoc = obterValorCampoSeletorOuManual('tipoDocSelect', 'tipoDocManual');
+      const estadoCivil = obterValorCampoSeletorOuManual('estadoCivilSelect', 'estadoCivilManual');
+      const marca = obterValorCampoSeletorOuManual('marcaSelect', 'marcaManual');
+      const modelo = obterValorCampoSeletorOuManual('modeloSelect', 'modeloManual');
+      const cor = obterValorCampoSeletorOuManual('corSelect', 'corManual');
+
       return {
         id: Date.now(),
-        dataISO: isoDate,
+        dataISO: agora.toISOString().slice(0, 10),
         dataPT: agora.toLocaleDateString('pt-PT'),
         horaPT: agora.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }),
+        localOcorrencia: document.getElementById('localOcorrencia').value.trim(),
         qualidade: document.getElementById('qualidade').value,
         nuipc: document.getElementById('nuipc').value.trim(),
+        tipoMatricula: document.getElementById('tipoMatricula').value,
+        matricula: document.getElementById('matricula').value.trim(),
+        marca,
+        modelo,
+        cor,
         nome: document.getElementById('nome').value.trim(),
         dataNasc: document.getElementById('dataNasc').value,
         idade: document.getElementById('idade').value.trim(),
-        estadoCivil: document.getElementById('estadoCivil').value.trim(),
-        profissao: document.getElementById('profissao').value.trim(),
-        filiacao: document.getElementById('filiacao').value.trim(),
-        naturalidade: nat.texto,
-        _natOk: nat.preenchido,
-        morada: mor.texto,
-        _morOk: mor.preenchido,
+        tipoDoc,
         numDoc: document.getElementById('numDoc').value.trim(),
         validadeDoc: document.getElementById('validadeDoc').value,
+        emissaoDoc: document.getElementById('emissaoDoc').value,
+        pai,
+        mae,
+        filiacao: [pai ? `Pai: ${pai}` : '', mae ? `Mãe: ${mae}` : ''].filter(Boolean).join(' / '),
         nif: document.getElementById('nif').value.trim(),
         niss: document.getElementById('niss').value.trim(),
         utente: document.getElementById('utente').value.trim(),
-        obs: document.getElementById('obs').value.trim()
+        profissao: document.getElementById('profissao').value.trim(),
+        estadoCivil,
+        naturalidade: natTexto,
+        morada: morTexto,
+        contacto1: document.getElementById('contacto1').value.trim(),
+        contacto2: document.getElementById('contacto2').value.trim(),
+        extras: obterExtrasValores()
       };
     }
 
-    function obterCamposEmFalta(d) {
-      const emFalta = [];
-      if (!d.nome) emFalta.push('Nome completo');
-      if (!d.dataNasc) emFalta.push('Data de nascimento');
-      if (!d.estadoCivil) emFalta.push('Estado civil');
-      if (!d.profissao) emFalta.push('Profissão');
-      if (!d.filiacao) emFalta.push('Filiação');
-      if (!d._natOk) emFalta.push('Naturalidade');
-      if (!d._morOk) emFalta.push('Morada completa');
-      if (!d.numDoc) emFalta.push('N.º do documento de identificação');
-      if (!d.validadeDoc) emFalta.push('Validade do documento');
-      if (!d.nif) emFalta.push('NIF');
-      return emFalta;
+    function listarCamposEmFalta(d) {
+      const faltas = [];
+      const visivel = (k) => {
+        const c = cfg.campos.find(x => x.key === k);
+        return !c || c.visivel;
+      };
+      if (visivel('localOcorrencia') && !d.localOcorrencia) faltas.push('Local da Ocorrência / Incident Location');
+      if (visivel('nome') && !d.nome) faltas.push('Nome Completo / Full Name');
+      if (visivel('dataNasc') && !d.dataNasc) faltas.push('Data de Nascimento / Date of Birth');
+      if (visivel('tipoDoc') && !d.tipoDoc) faltas.push('Tipo de Documento / Document Type');
+      if (visivel('numDoc') && !d.numDoc) faltas.push('N.º do Documento / Document Number');
+      if (visivel('validadeDoc') && !d.validadeDoc) faltas.push('Validade do Documento / Expiry Date');
+      if (visivel('pai') && !d.pai) faltas.push('Filiação — Pai / Parentage — Father');
+      if (visivel('mae') && !d.mae) faltas.push('Filiação — Mãe / Parentage — Mother');
+      if (visivel('nif') && !d.nif) faltas.push('NIF / Tax ID');
+      if (visivel('profissao') && !d.profissao) faltas.push('Profissão / Occupation');
+      if (visivel('estadoCivil') && !d.estadoCivil) faltas.push('Estado Civil / Marital Status');
+      if (visivel('naturalidade') && !d.naturalidade) faltas.push('Naturalidade / Place of Birth');
+      if (visivel('morada') && !d.morada) faltas.push('Morada Completa / Full Address');
+      if (visivel('contacto1') && !d.contacto1) faltas.push('Contacto 1 / Contact 1');
+      // NISS e Utente excluídos intencionalmente
+      return faltas;
     }
 
-    function tentarGravarPessoa() {
-      const dados = recolherDadosFormulario();
-      const emFalta = obterCamposEmFalta(dados);
-      if (emFalta.length > 0) {
-        pendenteGravacao = dados;
-        document.getElementById('listaEmFalta').innerHTML = emFalta
-          .map(campo => `<li><span class="red-dot"></span><span>${campo}</span></li>`)
-          .join('');
-        document.getElementById('modalAviso').classList.add('open');
+    function tentarGravar() {
+      const d = recolherRegisto();
+      const faltas = listarCamposEmFalta(d);
+      if (faltas.length > 0) {
+        pendenteFaltas = d;
+        document.getElementById('ulFaltas').innerHTML = faltas
+          .map(f => `<li><span class="dot-red"></span><span>${f}</span></li>`).join('');
+        document.getElementById('modalFaltas').classList.add('open');
         return;
       }
-      gravarDefinitivo(dados);
+      gravarRegisto(d);
     }
 
-    function fecharModalAviso() {
-      pendenteGravacao = null;
-      document.getElementById('modalAviso').classList.remove('open');
+    function fecharModalFaltas() {
+      pendenteFaltas = null;
+      document.getElementById('modalFaltas').classList.remove('open');
     }
 
-    function confirmarGravacaoComFaltas() {
-      if (!pendenteGravacao) return;
-      const d = pendenteGravacao;
-      fecharModalAviso();
-      gravarDefinitivo(d);
+    function confirmarGravarComFaltas() {
+      if (!pendenteFaltas) return;
+      const d = pendenteFaltas;
+      fecharModalFaltas();
+      gravarRegisto(d);
     }
 
-    function gravarDefinitivo(d) {
+    function gravarRegisto(d) {
       registos.unshift(d);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(registos));
-      limparCamposPessoa();
-      atualizarContadoresEListas();
-      mostrarToast('Identificação gravada no histórico!');
+      localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+      limparFormularioPessoa();
+      atualizarContadorHistorico();
+      mostrarToast('Identificação gravada!');
     }
 
-    function limparCamposPessoa() {
-      ['nome', 'dataNasc', 'idade', 'estadoCivil', 'profissao', 'filiacao',
-       'natManual', 'morRuaCP', 'morManual', 'numDoc', 'validadeDoc',
-       'nif', 'niss', 'utente', 'obs'].forEach(id => {
+    function limparFormularioPessoa() {
+      ['matricula', 'marcaManual', 'modeloManual', 'corManual', 'nome', 'dataNasc', 'idade',
+       'tipoDocManual', 'numDoc', 'validadeDoc', 'emissaoDoc', 'pai', 'mae', 'nif', 'niss',
+       'utente', 'profissao', 'estadoCivilManual', 'natDistritoManual', 'natConcelhoManual',
+       'natFreguesiaManual', 'morDistritoManual', 'morConcelhoManual', 'morFreguesiaManual',
+       'morRua', 'morPorta', 'morAndar', 'morCP', 'contacto1', 'contacto2'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
-      document.getElementById('nifFeedback').textContent = '';
-      document.getElementById('natManualWrap').style.display = 'none';
-      document.getElementById('morManualWrap').style.display = 'none';
-      document.getElementById('blocoMoradaCascata').style.display = 'block';
-      document.getElementById('tipoNaturalidade').value = 'PT';
-      alternarOrigemNaturalidade();
+      ['wrapMarca', 'wrapModelo', 'wrapCor', 'wrapTipoDoc', 'wrapEstadoCivil',
+       'wrapNatDistrito', 'wrapNatConcelho', 'wrapNatFreguesia',
+       'wrapMorDistrito', 'wrapMorConcelho', 'wrapMorFreguesia'].forEach(w => {
+        document.getElementById(w).style.display = 'flex';
+      });
+      ['marcaManual', 'modeloManual', 'corManual', 'tipoDocManual', 'estadoCivilManual',
+       'natDistritoManual', 'natConcelhoManual', 'natFreguesiaManual',
+       'morDistritoManual', 'morConcelhoManual', 'morFreguesiaManual'].forEach(m => {
+        document.getElementById(m).style.display = 'none';
+      });
+      for (const ex of cfg.extras) {
+        const el = document.getElementById(`extra_${ex.id}`);
+        if (el) el.value = '';
+      }
+      document.getElementById('nifMsg').textContent = '';
+      popularMarcas();
       popularDistritos('nat');
       popularDistritos('mor');
-      setStatus('');
     }
 
-    function formatarDataPT(iso) {
+    function formatarData(iso) {
       if (!iso) return '';
       const [y, m, d] = iso.split('-');
       return `${d}/${m}/${y}`;
     }
 
-    function textoPessoa(p) {
-      const linhas = [`[${p.qualidade.toUpperCase()}] ${p.nome || '(Sem nome)'} (${p.dataPT} ${p.horaPT})`];
-      if (p.nuipc) linhas.push(`Ref./NUIPC: ${p.nuipc}`);
-      if (p.dataNasc) linhas.push(`Data Nasc.: ${formatarDataPT(p.dataNasc)}${p.idade ? ` (${p.idade})` : ''}`);
-      if (p.estadoCivil) linhas.push(`Estado Civil: ${p.estadoCivil}`);
-      if (p.profissao) linhas.push(`Profissão: ${p.profissao}`);
-      if (p.filiacao) linhas.push(`Filiação: ${p.filiacao}`);
-      if (p.naturalidade) linhas.push(`Naturalidade: ${p.naturalidade}`);
-      if (p.morada) linhas.push(`Morada: ${p.morada}`);
-      if (p.numDoc || p.validadeDoc) {
-        linhas.push(`Documento: ${p.numDoc || '—'}${p.validadeDoc ? ` | Validade: ${formatarDataPT(p.validadeDoc)}` : ''}`);
+    function textoCompletoRegisto(r) {
+      const linhas = [`[${r.qualidade}] ${r.nome || '(Sem nome)'} — ${r.dataPT} ${r.horaPT}`];
+      if (r.nuipc) linhas.push(`NUIPC / Ref.: ${r.nuipc}`);
+      if (r.localOcorrencia) linhas.push(`Local Ocorrência / Location: ${r.localOcorrencia}`);
+      if (r.matricula || r.marca || r.modelo || r.cor) {
+        linhas.push(`Viatura / Vehicle: ${[r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')}`);
       }
-      if (p.nif) {
-        const v = validarNIFPT(p.nif);
-        linhas.push(`NIF: ${p.nif}${v.valido ? '' : ' [AVISO: dígito inválido]'}`);
+      if (r.dataNasc) linhas.push(`Data Nasc. / DOB: ${formatarData(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`);
+      if (r.tipoDoc || r.numDoc) linhas.push(`Documento / Document: ${r.tipoDoc || ''} ${r.numDoc || ''}`.trim());
+      if (r.validadeDoc) linhas.push(`Validade / Expiry: ${formatarData(r.validadeDoc)}`);
+      if (r.emissaoDoc) linhas.push(`Emissão / Issue: ${formatarData(r.emissaoDoc)}`);
+      if (r.filiacao) linhas.push(`Filiação / Parentage: ${r.filiacao}`);
+      if (r.nif) linhas.push(`NIF / Tax ID: ${r.nif}${validarNIFPT(r.nif) ? '' : ' [INVÁLIDO]'}`);
+      if (r.niss) linhas.push(`Seg. Social / Social Sec.: ${r.niss}`);
+      if (r.utente) linhas.push(`Utente / Health No.: ${r.utente}`);
+      if (r.profissao) linhas.push(`Profissão / Occupation: ${r.profissao}`);
+      if (r.estadoCivil) linhas.push(`Estado Civil / Marital Status: ${r.estadoCivil}`);
+      if (r.naturalidade) linhas.push(`Naturalidade / Birthplace: ${r.naturalidade}`);
+      if (r.morada) linhas.push(`Morada / Address: ${r.morada}`);
+      if (r.contacto1) linhas.push(`Contacto 1 / Contact 1: ${r.contacto1}`);
+      if (r.contacto2) linhas.push(`Contacto 2 / Contact 2: ${r.contacto2}`);
+      if (r.extras) {
+        for (const ex of cfg.extras) {
+          if (r.extras[ex.id]) linhas.push(`${ex.titulo}: ${r.extras[ex.id]}`);
+        }
       }
-      if (p.niss) linhas.push(`NISS: ${p.niss}`);
-      if (p.utente) linhas.push(`N.º Utente: ${p.utente}`);
-      if (p.obs) linhas.push(`Obs.: ${p.obs}`);
       return linhas.join('\n');
     }
 
     function copiarRegisto(id) {
-      const p = registos.find(r => r.id === id);
-      if (!p) return;
-      navigator.clipboard.writeText(textoPessoa(p));
-      mostrarToast('Identificação copiada!');
-    }
-
-    function copiarTodosRegistos() {
-      if (!registos.length) {
-        alert('Não existem identificações gravadas.');
-        return;
-      }
-      const txt = registos.map(textoPessoa).join('\n\n----------------------------------\n\n');
-      navigator.clipboard.writeText(txt);
-      mostrarToast('Todas as identificações copiadas!');
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      navigator.clipboard.writeText(textoCompletoRegisto(r));
+      mostrarToast('Copiado!');
     }
 
     function eliminarRegisto(id) {
-      if (!confirm('Eliminar esta identificação?')) return;
-      registos = registos.filter(r => r.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(registos));
-      atualizarContadoresEListas();
-    }
-
-    function limparTodosRegistos() {
-      if (!confirm('Apagar todo o histórico de identificações?')) return;
-      pararCamera();
-      registos = [];
-      localStorage.removeItem(STORAGE_KEY);
-      atualizarContadoresEListas();
-      mostrarToast('Histórico apagado.');
-    }
-
-    function cartaoHTML(p) {
-      return `
-        <div class="person-item">
-          <span class="badge">${p.qualidade} • ${p.dataPT} ${p.horaPT}</span>
-          <div class="person-name">${p.nome || '(Sem nome)'}</div>
-          <div class="person-details">${textoPessoa(p).split('\n').slice(1).join('\n')}</div>
-          <div class="item-actions">
-            <button type="button" class="btn btn-primary btn-sm" onclick="copiarRegisto(${p.id})">Copiar</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarRegisto(${p.id})">Eliminar</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderizarSessao() {
-      const c = document.getElementById('listaSessao');
-      const ultimos = registos.slice(0, 5);
-      if (!ultimos.length) {
-        c.innerHTML = '';
-        return;
-      }
-      c.innerHTML = '<div class="section-title">Últimas Gravações</div>' + ultimos.map(cartaoHTML).join('');
-    }
-
-    function limparFiltroData() {
-      document.getElementById('filtroData').value = '';
+      if (!confirm('Eliminar este registo?')) return;
+      registos = registos.filter(x => x.id !== id);
+      localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+      atualizarContadorHistorico();
       renderizarHistorico();
     }
 
+    function limparFiltroData() {
+      document.getElementById('filtroDataHist').value = '';
+      renderizarHistorico();
+    }
+
+    function atualizarContadorHistorico() {
+      document.getElementById('histCount').textContent = registos.length;
+    }
+
     function renderizarHistorico() {
-      const filtro = document.getElementById('filtroData').value;
-      const cont = document.getElementById('conteudoHistorico');
+      const filtro = document.getElementById('filtroDataHist').value;
       const lista = filtro ? registos.filter(r => r.dataISO === filtro) : registos;
+      const cont = document.getElementById('listaHistorico');
 
       if (!lista.length) {
-        cont.innerHTML = '<div class="card" style="text-align:center; color:#94a3b8;">Sem identificações registadas para esta seleção.</div>';
+        cont.innerHTML = '<div class="card" style="text-align:center; color:#64748b;">Sem registos para esta data / No records for this date.</div>';
         return;
       }
 
-      // Agrupa por dataISO (mais recente primeiro)
       const grupos = {};
       for (const item of lista) {
-        const key = item.dataISO || 'Sem data';
-        if (!grupos[key]) grupos[key] = [];
-        grupos[key].push(item);
+        const k = item.dataISO || 'Sem data';
+        if (!grupos[k]) grupos[k] = [];
+        grupos[k].push(item);
       }
 
-      const datasOrdenadas = Object.keys(grupos).sort((a, b) => b.localeCompare(a));
-      cont.innerHTML = datasOrdenadas.map(d => {
-        const tituloData = d.includes('-') ? formatarDataPT(d) : d;
-        return `
-          <div class="card">
-            <div class="date-group-title">${tituloData} (${grupos[d].length})</div>
-            ${grupos[d].map(cartaoHTML).join('')}
+      const datas = Object.keys(grupos).sort((a, b) => b.localeCompare(a));
+      cont.innerHTML = datas.map(d => `
+        <div class="card">
+          <div class="card-title"><span>${d.includes('-') ? formatarData(d) : d}</span><span>${grupos[d].length}</span></div>
+          ${grupos[d].map(r => `
+            <div class="hist-item">
+              <span class="hist-badge">${r.qualidade} • ${r.horaPT}</span>
+              <div style="font-weight:800; font-size:0.98rem;">${r.nome || '(Sem nome)'}</div>
+              <div class="hist-text">${textoCompletoRegisto(r).split('\n').slice(1).join('\n')}</div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="copiarRegisto(${r.id})">Copiar</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="eliminarRegisto(${r.id})">Eliminar</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    // Definições: campos extra, rótulos e alturas
+    function renderizarExtrasNoFormulario() {
+      const box = document.getElementById('camposExtraContainer');
+      box.innerHTML = cfg.extras.map(ex => `
+        <div class="field">
+          <label for="extra_${ex.id}">${ex.titulo}</label>
+          ${ex.tipo === 'textarea'
+            ? `<textarea id="extra_${ex.id}" style="min-height:${ex.altura || 60}px;"></textarea>`
+            : `<input type="text" id="extra_${ex.id}" style="height:${ex.altura || 40}px;" />`}
+        </div>
+      `).join('');
+    }
+
+    function adicionarCampoExtra() {
+      const titulo = document.getElementById('novoCampoTitulo').value.trim();
+      const tipo = document.getElementById('novoCampoTipo').value;
+      if (!titulo) {
+        alert('Indique o título do campo.');
+        return;
+      }
+      cfg.extras.push({
+        id: 'ex_' + Date.now(),
+        titulo,
+        tipo,
+        altura: tipo === 'textarea' ? 64 : 40
+      });
+      salvarCfg();
+      document.getElementById('novoCampoTitulo').value = '';
+      renderizarExtrasNoFormulario();
+      renderizarDefinicoes();
+      mostrarToast('Campo adicionado!');
+    }
+
+    function removerCampoExtra(id) {
+      cfg.extras = cfg.extras.filter(e => e.id !== id);
+      salvarCfg();
+      renderizarExtrasNoFormulario();
+      renderizarDefinicoes();
+    }
+
+    function aplicarConfigCamposNoDOM() {
+      for (const c of cfg.campos) {
+        document.querySelectorAll(`[data-field-key="${c.key}"]`).forEach(el => {
+          el.style.display = c.visivel ? '' : 'none';
+          const inp = el.querySelector('input, textarea');
+          if (inp && c.altura) inp.style.minHeight = `${c.altura}px`;
+        });
+        document.querySelectorAll(`[data-label-key="${c.key}"]`).forEach(lbl => {
+          lbl.textContent = c.label;
+        });
+      }
+    }
+
+    function renderizarDefinicoes() {
+      const cont = document.getElementById('listaConfigCampos');
+      const extrasHtml = cfg.extras.length ? `
+        <div style="margin-bottom:12px;">
+          <div style="font-weight:700; font-size:0.82rem; margin-bottom:6px;">Campos Extra / Custom Fields</div>
+          ${cfg.extras.map(ex => `
+            <div class="setting-row" style="display:flex; justify-content:space-between; align-items:center;">
+              <div><strong>${ex.titulo}</strong> <small style="color:#64748b;">(${ex.tipo})</small></div>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removerCampoExtra('${ex.id}')">Remover</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
+      cont.innerHTML = extrasHtml + cfg.campos.map((c, idx) => `
+        <div class="setting-row">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0; display:flex; align-items:center; gap:6px; color:#0f172a;">
+              <input type="checkbox" style="width:auto;" ${c.visivel ? 'checked' : ''} onchange="alterarVisibilidade(${idx}, this.checked)" />
+              Visível / Visible
+            </label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <small>Altura (px):</small>
+              <input type="number" min="36" max="180" value="${c.altura || 40}" style="width:74px; padding:4px 6px;" onchange="alterarAltura(${idx}, this.value)" />
+            </div>
           </div>
-        `;
-      }).join('');
+          <input type="text" value="${c.label}" onchange="alterarTituloCampo(${idx}, this.value)" />
+        </div>
+      `).join('');
     }
 
-    function atualizarContadoresEListas() {
-      document.getElementById('contadorHist').textContent = registos.length;
-      renderizarSessao();
-      if (document.getElementById('panelHistorico').classList.contains('active')) {
-        renderizarHistorico();
-      }
+    function alterarVisibilidade(idx, val) {
+      cfg.campos[idx].visivel = val;
+      salvarCfg();
+      aplicarConfigCamposNoDOM();
     }
 
+    function alterarAltura(idx, val) {
+      cfg.campos[idx].altura = parseInt(val, 10) || 40;
+      salvarCfg();
+      aplicarConfigCamposNoDOM();
+    }
+
+    function alterarTituloCampo(idx, val) {
+      cfg.campos[idx].label = val.trim() || cfg.campos[idx].label;
+      salvarCfg();
+      aplicarConfigCamposNoDOM();
+    }
+
+    // Inicialização
     atualizarRelogio();
     setInterval(atualizarRelogio, 1000);
-    popularPaises();
+    popularOpcoesSimples('tipoDocSelect', TIPOS_DOC);
+    popularOpcoesSimples('estadoCivilSelect', ESTADOS_CIVIS);
+    popularOpcoesSimples('corSelect', CORES);
+    popularOpcoesSimples('paisNat', PAISES);
+    popularMarcas();
     popularDistritos('nat');
     popularDistritos('mor');
     carregarContexto();
-    atualizarContadoresEListas();
+    renderizarExtrasNoFormulario();
+    aplicarConfigCamposNoDOM();
+    atualizarContadorHistorico();
   </script>
 </body>
 </html>
