@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Identificação em Ocorrência</title>
+  <title>SIP</title>
+
+  <!-- Configuração PWA / Instalação no Ecrã Principal -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SIP" />
+  <link rel="apple-touch-icon" href="icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg" />
+  <link rel="icon" type="image/jpeg" href="icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg" />
+
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
@@ -311,8 +322,8 @@
 
   <div class="topbar">
     <div class="title-group">
-      <h1>Identificação em Ocorrência</h1>
-      <div class="sub">100% local no dispositivo • Sem envio de dados para servidores</div>
+      <h1>SIP — Identificação em Ocorrência</h1>
+      <div class="sub">Sistema de Identificação Policial • 100% local no dispositivo</div>
     </div>
     <div id="relogio" class="clock-box">--/--/---- • --:--:--</div>
   </div>
@@ -539,10 +550,9 @@
   <div id="toast" class="toast">Copiado!</div>
 
   <script>
-    const STORAGE_KEY = 'ocorrencia_ident_v3';
-    const CONTEXT_KEY = 'ocorrencia_ctx_v3';
+    const STORAGE_KEY = 'sip_ident_v1';
+    const CONTEXT_KEY = 'sip_ctx_v1';
 
-    // Base inicial de distritos/RA + amostra de concelhos/freguesias + carregamento dinâmico via geoapi.pt
     const DISTRITOS_PT = [
       "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra",
       "Évora", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre",
@@ -646,7 +656,7 @@
             lista = data.map(item => typeof item === 'string' ? item : item.nome).filter(Boolean).sort();
           }
         }
-      } catch (_) { /* usa fallback local */ }
+      } catch (_) {}
 
       selC.innerHTML += lista.map(c => `<option value="${c}">${c}</option>`).join('') +
         '<option value="Outro">Outro (Manual)</option>';
@@ -671,7 +681,7 @@
             lista = data.map(item => typeof item === 'string' ? item : item.nome).filter(Boolean).sort();
           }
         }
-      } catch (_) { /* usa fallback local */ }
+      } catch (_) {}
 
       selF.innerHTML += lista.map(f => `<option value="${f}">${f}</option>`).join('') +
         '<option value="Outro">Outro (Manual)</option>';
@@ -800,7 +810,6 @@
       out.value = anos >= 0 ? `${anos} anos` : '';
     }
 
-    // Validação oficial do NIF português (módulo 11)
     function validarNIFPT(nif) {
       const limpo = (nif || '').replace(/\D/g, '');
       if (limpo.length !== 9) return { valido: false, motivo: 'Deve ter 9 dígitos' };
@@ -834,7 +843,6 @@
       fb.className = `nif-feedback ${res.valido ? 'nif-ok' : 'nif-err'}`;
     }
 
-    // MRZ + OCR
     function converterDataMRZ(yymmdd, isFuture = false) {
       if (!/^\d{6}$/.test(yymmdd)) return '';
       const yy = parseInt(yymmdd.slice(0, 2), 10);
@@ -1038,7 +1046,6 @@
       };
     }
 
-    // Verifica campos em falta (exclui NISS e Utente)
     function obterCamposEmFalta(d) {
       const emFalta = [];
       if (!d.nome) emFalta.push('Nome completo');
