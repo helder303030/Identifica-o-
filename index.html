@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Identificação em Ocorrência</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .title-group .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .clock-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-align: right;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 12px 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-nasc-idade {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .row, .row-nasc-idade, .row-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    input[readonly] {
+      background: #172033;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .nif-feedback {
+      font-size: 0.76rem;
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .nif-ok { color: #4ade80; }
+    .nif-err { color: #f87171; font-weight: 600; }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--primary); }
+    .btn-accent  { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-danger  { background: var(--danger); }
+    .btn-neutral { background: #475569; }
+    .btn-sm { width: auto; padding: 6px 10px; font-size: 0.8rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    video {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      background: #000;
+      display: none;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .status-box {
+      font-size: 0.78rem;
+      color: #bae6fd;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* Modal de aviso com pontos a vermelho */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid #ef4444;
+      border-radius: 12px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fca5a5;
+      margin: 0 0 8px 0;
+    }
+
+    .modal-sub {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .missing-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px 0;
+    }
+
+    .missing-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, 0.12);
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      color: #fecaca;
+    }
+
+    .red-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .person-item {
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #334155;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .person-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .person-details { font-size: 0.84rem; color: #cbd5e1; line-height: 1.45; white-space: pre-line; }
+    .item-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #064e3b;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 300;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="title-group">
+      <h1>Identificação em Ocorrência</h1>
+      <div class="sub">100% local no dispositivo • Sem envio de dados para servidores</div>
+    </div>
+    <div id="relogio" class="clock-box">--/--/---- • --:--:--</div>
+  </div>
+
+  <!-- Leitura por Câmara -->
+  <div class="card">
+    <div class="grid-2">
+      <button type="button" class="btn btn-accent" onclick="iniciarCameraMRZ()">Ler MRZ (Câmara)</button>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('fotoDocInput').click()">Foto OCR (Restantes)</button>
+    </div>
+    <input type="file" id="fotoDocInput" accept="image/*" capture="environment" style="display:none" onchange="processarFotoOCR(event)" />
+    <button type="button" id="btnPararCamera" class="btn btn-danger btn-sm" style="display:none; margin-top:8px;" onclick="pararCamera()">Parar Câmara</button>
+    <video id="videoMRZ" autoplay playsinline></video>
+    <canvas id="canvasWork" style="display:none;"></canvas>
+    <div id="scanStatus" class="status-box"></div>
+  </div>
+
+  <!-- Contexto da Ocorrência -->
+  <div class="card">
+    <div class="section-title">Contexto da Ocorrência</div>
+    <div class="row">
+      <div class="field">
+        <label for="qualidade">Qualidade / Papel</label>
+        <select id="qualidade">
+          <option value="Denunciante">Denunciante</option>
+          <option value="Suspeito">Suspeito / Arguido</option>
+          <option value="Vítima">Vítima / Lesado</option>
+          <option value="Testemunha">Testemunha</option>
+          <option value="Condutor">Condutor</option>
+          <option value="Identificado">Outro Identificado</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nuipc">NUIPC / NPP / Ref.</label>
+        <input type="text" id="nuipc" placeholder="Opcional" oninput="salvarContexto()" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Dados de Identificação -->
+  <div class="card">
+    <div class="section-title">Dados de Identificação</div>
+
+    <div class="field">
+      <label for="nome">Nome Completo</label>
+      <input type="text" id="nome" placeholder="Nome completo" />
+    </div>
+
+    <div class="row-nasc-idade">
+      <div class="field">
+        <label for="dataNasc">Data de Nascimento</label>
+        <input type="date" id="dataNasc" onchange="calcularIdade()" />
+      </div>
+      <div class="field">
+        <label for="idade">Idade Atual</label>
+        <input type="text" id="idade" readonly placeholder="—" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="estadoCivil">Estado Civil</label>
+        <select id="estadoCivil">
+          <option value="">— Selecionar —</option>
+          <option value="Solteiro(a)">Solteiro(a)</option>
+          <option value="Casado(a)">Casado(a)</option>
+          <option value="União de Facto">União de Facto</option>
+          <option value="Divorciado(a)">Divorciado(a)</option>
+          <option value="Separado(a)">Separado(a)</option>
+          <option value="Viúvo(a)">Viúvo(a)</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="profissao">Profissão</label>
+        <input type="text" id="profissao" placeholder="Profissão" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="filiacao">Filiação</label>
+      <input type="text" id="filiacao" placeholder="Pai e Mãe" />
+    </div>
+  </div>
+
+  <!-- Naturalidade -->
+  <div class="card">
+    <div class="section-title">Naturalidade</div>
+
+    <div class="row">
+      <div class="field">
+        <label for="tipoNaturalidade">Origem</label>
+        <select id="tipoNaturalidade" onchange="alternarOrigemNaturalidade()">
+          <option value="PT">Portugal (Distrito / Concelho / Freguesia)</option>
+          <option value="ESTRANGEIRO">Cidadão Estrangeiro (País)</option>
+        </select>
+      </div>
+      <div class="field" id="campoPaisNat" style="display:none;">
+        <label for="paisNaturalidade">País de Naturalidade</label>
+        <select id="paisNaturalidade"></select>
+      </div>
+    </div>
+
+    <div id="blocoNaturalidadePT">
+      <div class="row-3">
+        <div class="field">
+          <label for="natDistrito">Distrito / Região</label>
+          <select id="natDistrito" onchange="aoMudarDistrito('nat')"></select>
+        </div>
+        <div class="field">
+          <label for="natConcelho">Concelho</label>
+          <select id="natConcelho" onchange="aoMudarConcelho('nat')"></select>
+        </div>
+        <div class="field">
+          <label for="natFreguesia">Freguesia</label>
+          <select id="natFreguesia" onchange="aoMudarFreguesia('nat')"></select>
+        </div>
+      </div>
+      <div class="field" id="natManualWrap" style="display:none;">
+        <label for="natManual">Naturalidade Manual (Outro)</label>
+        <input type="text" id="natManual" placeholder="Escreva a naturalidade manualmente..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Morada Completa -->
+  <div class="card">
+    <div class="section-title">Morada Completa</div>
+
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <button type="button" class="btn btn-accent" onclick="preencherMoradaGPS()">Usar GPS Atual</button>
+      <button type="button" class="btn btn-neutral" onclick="ativarMoradaManualTotal()">Modo Manual ("Outro")</button>
+    </div>
+
+    <div id="blocoMoradaCascata">
+      <div class="row-3">
+        <div class="field">
+          <label for="morDistrito">Distrito / Região</label>
+          <select id="morDistrito" onchange="aoMudarDistrito('mor')"></select>
+        </div>
+        <div class="field">
+          <label for="morConcelho">Concelho</label>
+          <select id="morConcelho" onchange="aoMudarConcelho('mor')"></select>
+        </div>
+        <div class="field">
+          <label for="morFreguesia">Freguesia</label>
+          <select id="morFreguesia" onchange="aoMudarFreguesia('mor')"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="morRuaCP">Rua, N.º, Andar e Código Postal</label>
+        <input type="text" id="morRuaCP" placeholder="Ex: Rua..., n.º..., 0000-000 Localidade" />
+      </div>
+    </div>
+
+    <div class="field" id="morManualWrap" style="display:none;">
+      <label for="morManual">Morada Manual Completa (Outro)</label>
+      <textarea id="morManual" placeholder="Escreva a morada completa manualmente..."></textarea>
+    </div>
+  </div>
+
+  <!-- Documentos e Identificadores -->
+  <div class="card">
+    <div class="section-title">Documentos e Identificadores</div>
+
+    <div class="row">
+      <div class="field">
+        <label for="numDoc">N.º do Documento de Identificação</label>
+        <input type="text" id="numDoc" placeholder="Ex: CC / Passaporte / TR" />
+      </div>
+      <div class="field">
+        <label for="validadeDoc">Validade do Documento</label>
+        <input type="date" id="validadeDoc" />
+      </div>
+    </div>
+
+    <div class="row-3">
+      <div class="field">
+        <label for="nif">NIF</label>
+        <input type="text" id="nif" inputmode="numeric" maxlength="9" placeholder="9 dígitos" oninput="validarNIFUI()" />
+        <div id="nifFeedback" class="nif-feedback"></div>
+      </div>
+      <div class="field">
+        <label for="niss">N.º Segurança Social</label>
+        <input type="text" id="niss" inputmode="numeric" placeholder="Opcional (sem aviso)" />
+      </div>
+      <div class="field">
+        <label for="utente">N.º de Utente</label>
+        <input type="text" id="utente" inputmode="numeric" placeholder="Opcional (sem aviso)" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="obs">Observações Adicionais</label>
+      <textarea id="obs" placeholder="Contacto, viatura, notas da ocorrência..."></textarea>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="tentarGravarPessoa()">Gravar Identificação</button>
+  </div>
+
+  <!-- Ações Globais -->
+  <div class="grid-2" style="margin-bottom: 14px;">
+    <button type="button" class="btn btn-success" onclick="copiarTudo()">Copiar Tudo</button>
+    <button type="button" class="btn btn-danger" onclick="limparOcorrencia()">Limpar Ocorrência</button>
+  </div>
+
+  <!-- Lista de Registos -->
+  <div id="listaPessoas"></div>
+
+  <!-- Modal de Campos em Falta -->
+  <div id="modalAviso" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">Campos por preencher na identificação</div>
+      <div class="modal-sub">Os seguintes campos encontram-se em falta (Segurança Social e Utente não geram aviso):</div>
+      <ul id="listaEmFalta" class="missing-list"></ul>
+      <div class="modal-sub"><strong>Deseja gravar a identificação sem estes dados?</strong></div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="fecharModalAviso()">Voltar e Preencher</button>
+        <button type="button" class="btn btn-success" onclick="confirmarGravacaoComFaltas()">Sim, Gravar Assim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copiado!</div>
+
+  <script>
+    const STORAGE_KEY = 'ocorrencia_ident_v3';
+    const CONTEXT_KEY = 'ocorrencia_ctx_v3';
+
+    // Base inicial de distritos/RA + amostra de concelhos/freguesias + carregamento dinâmico via geoapi.pt
+    const DISTRITOS_PT = [
+      "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra",
+      "Évora", "Faro", "Guarda", "Leiria", "Lisboa", "Portalegre",
+      "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu",
+      "Região Autónoma dos Açores", "Região Autónoma da Madeira"
+    ];
+
+    const CONCELHOS_FALLBACK = {
+      "Região Autónoma da Madeira": ["Calheta", "Câmara de Lobos", "Funchal", "Machico", "Ponta do Sol", "Porto Moniz", "Porto Santo", "Ribeira Brava", "Santa Cruz", "Santana", "São Vicente"],
+      "Lisboa": ["Alenquer", "Amadora", "Arruda dos Vinhos", "Azambuja", "Cadaval", "Cascais", "Lisboa", "Loures", "Lourinhã", "Mafra", "Odivelas", "Oeiras", "Sobral de Monte Agraço", "Torres Vedras", "Vila Franca de Xira"],
+      "Porto": ["Amarante", "Baião", "Felgueiras", "Gondomar", "Lousada", "Maia", "Marco de Canaveses", "Matosinhos", "Paços de Ferreira", "Paredes", "Penafiel", "Porto", "Póvoa de Varzim", "Santo Tirso", "Trofa", "Valongo", "Vila do Conde", "Vila Nova de Gaia"]
+    };
+
+    const FREGUESIAS_FALLBACK = {
+      "Santana": ["Arco de São Jorge", "Faial", "Ilha", "Santana", "São Jorge", "Vila"],
+      "Funchal": ["Imaculado Coração de Maria", "Monte", "Santa Luzia", "Santa Maria Maior", "São Gonçalo", "São Martinho", "São Pedro", "São Roque", "Sé"],
+      "Cascais": ["Alcabideche", "Carcavelos e Parede", "Cascais e Estoril", "São Domingos de Rana"]
+    };
+
+    const PAISES = [
+      "África do Sul", "Alemanha", "Angola", "Arábia Saudita", "Argentina", "Austrália", "Áustria",
+      "Bélgica", "Bolívia", "Brasil", "Bulgária", "Cabo Verde", "Canadá", "Chile", "China", "Colômbia",
+      "Coreia do Sul", "Costa Rica", "Croácia", "Cuba", "Dinamarca", "Egito", "Emirados Árabes Unidos",
+      "Equador", "Eslováquia", "Eslovénia", "Espanha", "Estados Unidos", "Estónia", "Finlândia",
+      "França", "Grécia", "Guiné-Bissau", "Guiné Equatorial", "Hungria", "Índia", "Indonésia",
+      "Irlanda", "Islândia", "Israel", "Itália", "Japão", "Letónia", "Lituânia", "Luxemburgo",
+      "Macau", "Malásia", "Marrocos", "México", "Moçambique", "Moldávia", "Noruega", "Nova Zelândia",
+      "Países Baixos", "Paquistão", "Panamá", "Paraguai", "Peru", "Polónia", "Porto Rico", "Reino Unido",
+      "República Checa", "República Dominicana", "Roménia", "Rússia", "São Tomé e Príncipe", "Senegal",
+      "Sérvia", "Suécia", "Suíça", "Tailândia", "Timor-Leste", "Tunísia", "Turquia", "Ucrânia",
+      "Uruguai", "Venezuela", "Vietname", "Outro País"
+    ];
+
+    let registos = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let pendenteGravacao = null;
+    let streamAtivo = null;
+    let loopMRZ = null;
+    let workerOCR = null;
+
+    function atualizarRelogio() {
+      const agora = new Date();
+      const dataStr = agora.toLocaleDateString('pt-PT');
+      const horaStr = agora.toLocaleTimeString('pt-PT');
+      document.getElementById('relogio').textContent = `${dataStr} • ${horaStr}`;
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function setStatus(msg) {
+      document.getElementById('scanStatus').textContent = msg;
+    }
+
+    function carregarContexto() {
+      const ctx = JSON.parse(localStorage.getItem(CONTEXT_KEY)) || {};
+      if (ctx.qualidade) document.getElementById('qualidade').value = ctx.qualidade;
+      if (ctx.nuipc) document.getElementById('nuipc').value = ctx.nuipc;
+    }
+
+    function salvarContexto() {
+      localStorage.setItem(CONTEXT_KEY, JSON.stringify({
+        qualidade: document.getElementById('qualidade').value,
+        nuipc: document.getElementById('nuipc').value.trim()
+      }));
+    }
+
+    function popularPaises() {
+      const sel = document.getElementById('paisNaturalidade');
+      sel.innerHTML = '<option value="">— Selecionar país —</option>' +
+        PAISES.map(p => `<option value="${p}">${p}</option>`).join('');
+    }
+
+    function popularDistritos(prefix) {
+      const sel = document.getElementById(`${prefix}Distrito`);
+      sel.innerHTML = '<option value="">— Selecionar distrito —</option>' +
+        DISTRITOS_PT.map(d => `<option value="${d}">${d}</option>`).join('') +
+        '<option value="Outro">Outro (Manual)</option>';
+      popularConcelhos(prefix, '');
+    }
+
+    async function popularConcelhos(prefix, distrito) {
+      const selC = document.getElementById(`${prefix}Concelho`);
+      selC.innerHTML = '<option value="">— Selecionar concelho —</option>';
+
+      if (!distrito || distrito === 'Outro') {
+        selC.innerHTML += '<option value="Outro">Outro (Manual)</option>';
+        popularFreguesias(prefix, '');
+        return;
+      }
+
+      let lista = CONCELHOS_FALLBACK[distrito] || [];
+      try {
+        const res = await fetch(`https://json.geoapi.pt/distrito/${encodeURIComponent(distrito)}/municipios`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            lista = data.map(item => typeof item === 'string' ? item : item.nome).filter(Boolean).sort();
+          }
+        }
+      } catch (_) { /* usa fallback local */ }
+
+      selC.innerHTML += lista.map(c => `<option value="${c}">${c}</option>`).join('') +
+        '<option value="Outro">Outro (Manual)</option>';
+      popularFreguesias(prefix, '');
+    }
+
+    async function popularFreguesias(prefix, concelho) {
+      const selF = document.getElementById(`${prefix}Freguesia`);
+      selF.innerHTML = '<option value="">— Selecionar freguesia —</option>';
+
+      if (!concelho || concelho === 'Outro') {
+        selF.innerHTML += '<option value="Outro">Outro (Manual)</option>';
+        return;
+      }
+
+      let lista = FREGUESIAS_FALLBACK[concelho] || [];
+      try {
+        const res = await fetch(`https://json.geoapi.pt/municipio/${encodeURIComponent(concelho)}/freguesias`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            lista = data.map(item => typeof item === 'string' ? item : item.nome).filter(Boolean).sort();
+          }
+        }
+      } catch (_) { /* usa fallback local */ }
+
+      selF.innerHTML += lista.map(f => `<option value="${f}">${f}</option>`).join('') +
+        '<option value="Outro">Outro (Manual)</option>';
+    }
+
+    function aoMudarDistrito(prefix) {
+      const val = document.getElementById(`${prefix}Distrito`).value;
+      if (prefix === 'nat') {
+        document.getElementById('natManualWrap').style.display = val === 'Outro' ? 'block' : 'none';
+      }
+      popularConcelhos(prefix, val);
+    }
+
+    function aoMudarConcelho(prefix) {
+      const val = document.getElementById(`${prefix}Concelho`).value;
+      if (prefix === 'nat' && val === 'Outro') {
+        document.getElementById('natManualWrap').style.display = 'block';
+      }
+      popularFreguesias(prefix, val);
+    }
+
+    function aoMudarFreguesia(prefix) {
+      const val = document.getElementById(`${prefix}Freguesia`).value;
+      if (prefix === 'nat' && val === 'Outro') {
+        document.getElementById('natManualWrap').style.display = 'block';
+      }
+    }
+
+    function alternarOrigemNaturalidade() {
+      const tipo = document.getElementById('tipoNaturalidade').value;
+      const isEstrangeiro = tipo === 'ESTRANGEIRO';
+      document.getElementById('campoPaisNat').style.display = isEstrangeiro ? 'block' : 'none';
+      document.getElementById('blocoNaturalidadePT').style.display = isEstrangeiro ? 'none' : 'block';
+      if (isEstrangeiro) {
+        document.getElementById('natManualWrap').style.display = 'none';
+      }
+    }
+
+    function ativarMoradaManualTotal() {
+      const manualBox = document.getElementById('morManualWrap');
+      const cascataBox = document.getElementById('blocoMoradaCascata');
+      const abrir = manualBox.style.display === 'none';
+      manualBox.style.display = abrir ? 'block' : 'none';
+      cascataBox.style.display = abrir ? 'none' : 'block';
+      if (abrir) document.getElementById('morManual').focus();
+    }
+
+    async function preencherMoradaGPS() {
+      if (!navigator.geolocation) {
+        alert('O dispositivo não suporta geolocalização.');
+        return;
+      }
+      setStatus('A obter localização GPS...');
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        try {
+          const res = await fetch(`https://json.geoapi.pt/gps/${latitude},${longitude}`);
+          if (res.ok) {
+            const info = await res.json();
+            const d = info.distrito || info.regiao || '';
+            const c = info.concelho || info.municipio || '';
+            const f = info.freguesia || '';
+            const rua = [info.rua || info.logradouro || '', info.codigo_postal || info.cp4 ? `${info.cp4 || ''}${info.cp3 ? '-' + info.cp3 : ''}`.trim() : ''].filter(Boolean).join(', ');
+
+            document.getElementById('morManualWrap').style.display = 'none';
+            document.getElementById('blocoMoradaCascata').style.display = 'block';
+
+            if (d) {
+              const selD = document.getElementById('morDistrito');
+              const matchD = Array.from(selD.options).find(o => o.value.toLowerCase().includes(d.toLowerCase()));
+              if (matchD) {
+                selD.value = matchD.value;
+                await popularConcelhos('mor', matchD.value);
+              }
+            }
+            if (c) {
+              const selC = document.getElementById('morConcelho');
+              const matchC = Array.from(selC.options).find(o => o.value.toLowerCase().includes(c.toLowerCase()));
+              if (matchC) {
+                selC.value = matchC.value;
+                await popularFreguesias('mor', matchC.value);
+              }
+            }
+            if (f) {
+              const selF = document.getElementById('morFreguesia');
+              const matchF = Array.from(selF.options).find(o => o.value.toLowerCase().includes(f.toLowerCase()));
+              if (matchF) selF.value = matchF.value;
+            }
+            if (rua) document.getElementById('morRuaCP').value = rua;
+
+            setStatus(`GPS aplicado (${latitude.toFixed(5)}, ${longitude.toFixed(5)}). Confirme os campos.`);
+            mostrarToast('Morada preenchida por GPS!');
+          } else {
+            document.getElementById('morManualWrap').style.display = 'block';
+            document.getElementById('morManual').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+            setStatus('Coordenadas GPS obtidas.');
+          }
+        } catch (_) {
+          document.getElementById('morManualWrap').style.display = 'block';
+          document.getElementById('morManual').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+          setStatus('Sem ligação ao serviço de morada; coordenadas registadas.');
+        }
+      }, () => {
+        setStatus('Permissão de GPS negada ou indisponível.');
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function calcularIdade() {
+      const val = document.getElementById('dataNasc').value;
+      const out = document.getElementById('idade');
+      if (!val) {
+        out.value = '';
+        return;
+      }
+      const nasc = new Date(val + 'T00:00:00');
+      if (isNaN(nasc.getTime())) {
+        out.value = '';
+        return;
+      }
+      const hoje = new Date();
+      let anos = hoje.getFullYear() - nasc.getFullYear();
+      const mDiff = hoje.getMonth() - nasc.getMonth();
+      if (mDiff < 0 || (mDiff === 0 && hoje.getDate() < nasc.getDate())) {
+        anos--;
+      }
+      out.value = anos >= 0 ? `${anos} anos` : '';
+    }
+
+    // Validação oficial do NIF português (módulo 11)
+    function validarNIFPT(nif) {
+      const limpo = (nif || '').replace(/\D/g, '');
+      if (limpo.length !== 9) return { valido: false, motivo: 'Deve ter 9 dígitos' };
+      if (!/^[12356789]/.test(limpo)) return { valido: false, motivo: 'Primeiro dígito inválido' };
+
+      let soma = 0;
+      for (let i = 0; i < 8; i++) {
+        soma += parseInt(limpo[i], 10) * (9 - i);
+      }
+      const resto = soma % 11;
+      const digitoEsperado = (resto === 0 || resto === 1) ? 0 : (11 - resto);
+      const digitoReal = parseInt(limpo[8], 10);
+
+      if (digitoEsperado !== digitoReal) {
+        return { valido: false, motivo: `Dígito de controlo inválido (esperado ${digitoEsperado})` };
+      }
+      return { valido: true, motivo: 'NIF válido' };
+    }
+
+    function validarNIFUI() {
+      const val = document.getElementById('nif').value.replace(/\D/g, '');
+      document.getElementById('nif').value = val;
+      const fb = document.getElementById('nifFeedback');
+      if (!val) {
+        fb.textContent = '';
+        fb.className = 'nif-feedback';
+        return;
+      }
+      const res = validarNIFPT(val);
+      fb.textContent = res.valido ? '✓ NIF válido' : `✕ ${res.motivo}`;
+      fb.className = `nif-feedback ${res.valido ? 'nif-ok' : 'nif-err'}`;
+    }
+
+    // MRZ + OCR
+    function converterDataMRZ(yymmdd, isFuture = false) {
+      if (!/^\d{6}$/.test(yymmdd)) return '';
+      const yy = parseInt(yymmdd.slice(0, 2), 10);
+      const mm = yymmdd.slice(2, 4);
+      const dd = yymmdd.slice(4, 6);
+      const ano2D = new Date().getFullYear() % 100;
+      const yyyy = isFuture
+        ? (yy <= ano2D + 15 ? 2000 + yy : 1900 + yy)
+        : (yy <= ano2D ? 2000 + yy : 1900 + yy);
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatarNomeMRZ(raw) {
+      const [apelidos, nomes] = raw.split('<<');
+      const full = `${(nomes || '').replace(/</g, ' ')} ${(apelidos || '').replace(/</g, ' ')}`
+        .replace(/\s+/g, ' ').trim().toLowerCase();
+      return full.replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function tentarParseMRZ(texto) {
+      const linhas = texto.toUpperCase().replace(/[^A-Z0-9<\n]/g, '')
+        .split('\n').map(l => l.trim()).filter(l => l.includes('<') && l.length >= 28);
+
+      const td1 = linhas.filter(l => l.length >= 28 && l.length <= 32);
+      if (td1.length >= 3) {
+        const l1 = td1[0].padEnd(30, '<').slice(0, 30);
+        const l2 = td1[1].padEnd(30, '<').slice(0, 30);
+        const l3 = td1[2].padEnd(30, '<').slice(0, 30);
+        return {
+          nome: formatarNomeMRZ(l3),
+          numDoc: l1.slice(5, 14).replace(/</g, '').trim(),
+          dataNasc: converterDataMRZ(l2.slice(0, 6), false),
+          validadeDoc: converterDataMRZ(l2.slice(8, 14), true),
+          nac: l2.slice(15, 18).replace(/</g, '').trim()
+        };
+      }
+
+      const td3 = linhas.filter(l => l.length >= 40);
+      if (td3.length >= 2 && td3[0].startsWith('P')) {
+        const l1 = td3[0].padEnd(44, '<').slice(0, 44);
+        const l2 = td3[1].padEnd(44, '<').slice(0, 44);
+        return {
+          nome: formatarNomeMRZ(l1.slice(5)),
+          numDoc: l2.slice(0, 9).replace(/</g, '').trim(),
+          dataNasc: converterDataMRZ(l2.slice(13, 19), false),
+          validadeDoc: converterDataMRZ(l2.slice(21, 27), true),
+          nac: l2.slice(10, 13).replace(/</g, '').trim()
+        };
+      }
+      return null;
+    }
+
+    async function obterWorkerOCR() {
+      if (workerOCR) return workerOCR;
+      setStatus('A carregar motor OCR local...');
+      workerOCR = await Tesseract.createWorker('por+eng');
+      return workerOCR;
+    }
+
+    async function iniciarCameraMRZ() {
+      try {
+        pararCamera();
+        const video = document.getElementById('videoMRZ');
+        streamAtivo = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        video.srcObject = streamAtivo;
+        video.style.display = 'block';
+        document.getElementById('btnPararCamera').style.display = 'inline-block';
+        setStatus('Aponte às linhas <<< do documento...');
+
+        const worker = await obterWorkerOCR();
+        const canvas = document.getElementById('canvasWork');
+        const ctx = canvas.getContext('2d');
+
+        loopMRZ = setInterval(async () => {
+          if (!streamAtivo || video.readyState < 2) return;
+          canvas.width = video.videoWidth;
+          canvas.height = Math.floor(video.videoHeight * 0.45);
+          ctx.drawImage(video, 0, Math.floor(video.videoHeight * 0.55), canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+
+          const { data } = await worker.recognize(canvas);
+          const p = tentarParseMRZ(data.text);
+          if (p) {
+            if (p.nome && !document.getElementById('nome').value) document.getElementById('nome').value = p.nome;
+            if (p.numDoc && !document.getElementById('numDoc').value) document.getElementById('numDoc').value = p.numDoc;
+            if (p.dataNasc && !document.getElementById('dataNasc').value) {
+              document.getElementById('dataNasc').value = p.dataNasc;
+              calcularIdade();
+            }
+            if (p.validadeDoc && !document.getElementById('validadeDoc').value) document.getElementById('validadeDoc').value = p.validadeDoc;
+            pararCamera();
+            setStatus('MRZ lida com sucesso.');
+            mostrarToast('Dados MRZ preenchidos!');
+          }
+        }, 1400);
+      } catch (_) {
+        setStatus('Não foi possível aceder à câmara.');
+      }
+    }
+
+    function pararCamera() {
+      if (loopMRZ) { clearInterval(loopMRZ); loopMRZ = null; }
+      if (streamAtivo) { streamAtivo.getTracks().forEach(t => t.stop()); streamAtivo = null; }
+      const v = document.getElementById('videoMRZ');
+      v.style.display = 'none';
+      v.srcObject = null;
+      document.getElementById('btnPararCamera').style.display = 'none';
+    }
+
+    async function processarFotoOCR(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const worker = await obterWorkerOCR();
+        setStatus('A ler texto da fotografia localmente...');
+        const url = URL.createObjectURL(file);
+        const { data } = await worker.recognize(url);
+        URL.revokeObjectURL(url);
+
+        const p = tentarParseMRZ(data.text);
+        if (p) {
+          if (p.nome && !document.getElementById('nome').value) document.getElementById('nome').value = p.nome;
+          if (p.numDoc && !document.getElementById('numDoc').value) document.getElementById('numDoc').value = p.numDoc;
+          if (p.dataNasc && !document.getElementById('dataNasc').value) {
+            document.getElementById('dataNasc').value = p.dataNasc;
+            calcularIdade();
+          }
+          if (p.validadeDoc && !document.getElementById('validadeDoc').value) document.getElementById('validadeDoc').value = p.validadeDoc;
+        }
+
+        const nifMatch = data.text.match(/\b([12356789]\d{8})\b/);
+        if (nifMatch && !document.getElementById('nif').value) {
+          document.getElementById('nif').value = nifMatch[1];
+          validarNIFUI();
+        }
+
+        setStatus('OCR concluído. Verifique os dados extraídos.');
+        mostrarToast('OCR concluído!');
+      } catch (_) {
+        setStatus('Erro na leitura OCR.');
+      } finally {
+        ev.target.value = '';
+      }
+    }
+
+    function obterResumoNaturalidade() {
+      const tipo = document.getElementById('tipoNaturalidade').value;
+      if (tipo === 'ESTRANGEIRO') {
+        const pais = document.getElementById('paisNaturalidade').value.trim();
+        return { preenchido: Boolean(pais), texto: pais ? `País: ${pais}` : '' };
+      }
+      const manual = document.getElementById('natManual').value.trim();
+      if (manual) return { preenchido: true, texto: manual };
+
+      const d = document.getElementById('natDistrito').value;
+      const c = document.getElementById('natConcelho').value;
+      const f = document.getElementById('natFreguesia').value;
+      const partes = [f, c, d].filter(x => x && x !== 'Outro');
+      return { preenchido: partes.length > 0, texto: partes.join(', ') };
+    }
+
+    function obterResumoMorada() {
+      const manual = document.getElementById('morManual').value.trim();
+      const manualVisivel = document.getElementById('morManualWrap').style.display !== 'none';
+      if (manualVisivel) {
+        return { preenchido: Boolean(manual), texto: manual };
+      }
+      const rua = document.getElementById('morRuaCP').value.trim();
+      const d = document.getElementById('morDistrito').value;
+      const c = document.getElementById('morConcelho').value;
+      const f = document.getElementById('morFreguesia').value;
+      const partes = [rua, f, c, d].filter(x => x && x !== 'Outro');
+      return { preenchido: partes.length > 0, texto: partes.join(' • ') };
+    }
+
+    function recolherDadosFormulario() {
+      const nat = obterResumoNaturalidade();
+      const mor = obterResumoMorada();
+      return {
+        id: Date.now(),
+        horaRegisto: new Date().toLocaleString('pt-PT'),
+        qualidade: document.getElementById('qualidade').value,
+        nuipc: document.getElementById('nuipc').value.trim(),
+        nome: document.getElementById('nome').value.trim(),
+        dataNasc: document.getElementById('dataNasc').value,
+        idade: document.getElementById('idade').value.trim(),
+        estadoCivil: document.getElementById('estadoCivil').value.trim(),
+        profissao: document.getElementById('profissao').value.trim(),
+        filiacao: document.getElementById('filiacao').value.trim(),
+        naturalidade: nat.texto,
+        _natOk: nat.preenchido,
+        morada: mor.texto,
+        _morOk: mor.preenchido,
+        numDoc: document.getElementById('numDoc').value.trim(),
+        validadeDoc: document.getElementById('validadeDoc').value,
+        nif: document.getElementById('nif').value.trim(),
+        niss: document.getElementById('niss').value.trim(),
+        utente: document.getElementById('utente').value.trim(),
+        obs: document.getElementById('obs').value.trim()
+      };
+    }
+
+    // Verifica campos em falta (exclui NISS e Utente)
+    function obterCamposEmFalta(d) {
+      const emFalta = [];
+      if (!d.nome) emFalta.push('Nome completo');
+      if (!d.dataNasc) emFalta.push('Data de nascimento');
+      if (!d.estadoCivil) emFalta.push('Estado civil');
+      if (!d.profissao) emFalta.push('Profissão');
+      if (!d.filiacao) emFalta.push('Filiação');
+      if (!d._natOk) emFalta.push('Naturalidade');
+      if (!d._morOk) emFalta.push('Morada completa');
+      if (!d.numDoc) emFalta.push('N.º do documento de identificação');
+      if (!d.validadeDoc) emFalta.push('Validade do documento');
+      if (!d.nif) emFalta.push('NIF');
+      return emFalta;
+    }
+
+    function tentarGravarPessoa() {
+      const dados = recolherDadosFormulario();
+      const emFalta = obterCamposEmFalta(dados);
+
+      if (emFalta.length > 0) {
+        pendenteGravacao = dados;
+        document.getElementById('listaEmFalta').innerHTML = emFalta
+          .map(campo => `<li><span class="red-dot"></span><span>${campo}</span></li>`)
+          .join('');
+        document.getElementById('modalAviso').classList.add('open');
+        return;
+      }
+
+      gravarDefinitivo(dados);
+    }
+
+    function fecharModalAviso() {
+      pendenteGravacao = null;
+      document.getElementById('modalAviso').classList.remove('open');
+    }
+
+    function confirmarGravacaoComFaltas() {
+      if (!pendenteGravacao) return;
+      const d = pendenteGravacao;
+      fecharModalAviso();
+      gravarDefinitivo(d);
+    }
+
+    function gravarDefinitivo(d) {
+      registos.push(d);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registos));
+      limparCamposPessoa();
+      renderizarLista();
+      mostrarToast('Identificação gravada!');
+    }
+
+    function limparCamposPessoa() {
+      ['nome', 'dataNasc', 'idade', 'estadoCivil', 'profissao', 'filiacao',
+       'natManual', 'morRuaCP', 'morManual', 'numDoc', 'validadeDoc',
+       'nif', 'niss', 'utente', 'obs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('nifFeedback').textContent = '';
+      document.getElementById('tipoNaturalidade').value = 'PT';
+      alternarOrigemNaturalidade();
+      popularDistritos('nat');
+      popularDistritos('mor');
+      setStatus('');
+    }
+
+    function formatarDataPT(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function textoPessoa(p) {
+      const linhas = [`[${p.qualidade.toUpperCase()}] ${p.nome || '(Sem nome)'} (${p.horaRegisto})`];
+      if (p.nuipc) linhas.push(`Ref./NUIPC: ${p.nuipc}`);
+      if (p.dataNasc) linhas.push(`Data Nasc.: ${formatarDataPT(p.dataNasc)}${p.idade ? ` (${p.idade})` : ''}`);
+      if (p.estadoCivil) linhas.push(`Estado Civil: ${p.estadoCivil}`);
+      if (p.profissao) linhas.push(`Profissão: ${p.profissao}`);
+      if (p.filiacao) linhas.push(`Filiação: ${p.filiacao}`);
+      if (p.naturalidade) linhas.push(`Naturalidade: ${p.naturalidade}`);
+      if (p.morada) linhas.push(`Morada: ${p.morada}`);
+      if (p.numDoc || p.validadeDoc) {
+        linhas.push(`Documento: ${p.numDoc || '—'}${p.validadeDoc ? ` | Validade: ${formatarDataPT(p.validadeDoc)}` : ''}`);
+      }
+      if (p.nif) {
+        const v = validarNIFPT(p.nif);
+        linhas.push(`NIF: ${p.nif}${v.valido ? '' : ' [AVISO: dígito inválido]'}`);
+      }
+      if (p.niss) linhas.push(`NISS: ${p.niss}`);
+      if (p.utente) linhas.push(`N.º Utente: ${p.utente}`);
+      if (p.obs) linhas.push(`Obs.: ${p.obs}`);
+      return linhas.join('\n');
+    }
+
+    function copiarPessoa(id) {
+      const p = registos.find(r => r.id === id);
+      if (!p) return;
+      navigator.clipboard.writeText(textoPessoa(p));
+      mostrarToast('Identificação copiada!');
+    }
+
+    function copiarTudo() {
+      if (!registos.length) {
+        alert('Não existem identificações gravadas.');
+        return;
+      }
+      const txt = registos.map(textoPessoa).join('\n\n----------------------------------\n\n');
+      navigator.clipboard.writeText(txt);
+      mostrarToast('Todas as identificações copiadas!');
+    }
+
+    function eliminarPessoa(id) {
+      if (!confirm('Eliminar esta identificação?')) return;
+      registos = registos.filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(registos));
+      renderizarLista();
+    }
+
+    function limparOcorrencia() {
+      if (!confirm('Apagar todos os registos desta ocorrência?')) return;
+      pararCamera();
+      registos = [];
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(CONTEXT_KEY);
+      document.getElementById('nuipc').value = '';
+      limparCamposPessoa();
+      renderizarLista();
+      mostrarToast('Ocorrência limpa.');
+    }
+
+    function renderizarLista() {
+      const c = document.getElementById('listaPessoas');
+      if (!registos.length) {
+        c.innerHTML = '<div style="text-align:center; color:#64748b; font-size:0.88rem;">Nenhuma identificação gravada.</div>';
+        return;
+      }
+      c.innerHTML = registos.map(p => `
+        <div class="person-item">
+          <span class="badge">${p.qualidade}</span>
+          <div class="person-name">${p.nome || '(Sem nome)'}</div>
+          <div class="person-details">${textoPessoa(p).split('\n').slice(1).join('\n')}</div>
+          <div class="item-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="copiarPessoa(${p.id})">Copiar</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarPessoa(${p.id})">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    atualizarRelogio();
+    setInterval(atualizarRelogio, 1000);
+    popularPaises();
+    popularDistritos('nat');
+    popularDistritos('mor');
+    carregarContexto();
+    renderizarLista();
+  </script>
+</body>
+</html>
