@@ -1939,6 +1939,42 @@
       }
     }
 
+    function extrairLocalOcorrencia(r) {
+      if (r.ocoDist || r.ocoConc || r.ocoFreg || r.ocoRua || r.ocoPorta || r.ocoAndar || r.ocoCP) {
+        return {
+          dist: r.ocoDist || '',
+          conc: r.ocoConc || '',
+          freg: r.ocoFreg || '',
+          rua: r.ocoRua || '',
+          porta: r.ocoPorta || 'N.º ',
+          andar: r.ocoAndar || '',
+          cp: r.ocoCP || ''
+        };
+      }
+      const partes = (r.localOcorrencia || '').split(',').map(s => s.trim()).filter(Boolean);
+      const dist = partes.find(p => Object.keys(GEO_PT).some(d => d.toLowerCase() === p.toLowerCase())) || '';
+      const conc = dist && GEO_PT[dist]
+        ? (partes.find(p => Object.keys(GEO_PT[dist]).some(c => c.toLowerCase() === p.toLowerCase())) || '')
+        : '';
+      const freg = dist && conc && GEO_PT[dist] && GEO_PT[dist][conc]
+        ? (partes.find(p => GEO_PT[dist][conc].some(f => f.toLowerCase() === p.toLowerCase())) || '')
+        : '';
+      const cp = partes.find(p => /^\d{4}-\d{3}$/.test(p)) || '';
+      const portaPart = partes.find(p => /^n\.?º/i.test(p)) || '';
+      const conhecidos = new Set([dist, conc, freg, cp, portaPart].filter(Boolean));
+      const restantes = partes.filter(p => !conhecidos.has(p));
+
+      return {
+        dist,
+        conc,
+        freg,
+        rua: restantes[0] || '',
+        porta: portaPart || 'N.º ',
+        andar: restantes[1] || '',
+        cp
+      };
+    }
+
     async function escolherMesmaMorada(opcao) {
       escolhaMesmaMorada = opcao;
       document.getElementById('bolinhaSim').classList.toggle('selected', opcao === 'SIM');
@@ -2227,6 +2263,13 @@
         npp: document.getElementById('npp').value.trim(),
         horaOcorrencia: document.getElementById('horaOcorrencia').value,
         qualidade: document.getElementById('qualidade').value,
+        ocoDist,
+        ocoConc,
+        ocoFreg,
+        ocoRua,
+        ocoPorta,
+        ocoAndar,
+        ocoCP,
         localOcorrencia,
         nome: document.getElementById('nome').value.trim(),
         dataNasc: document.getElementById('dataNasc').value,
@@ -2364,6 +2407,14 @@
       }
       document.getElementById('qualidade').value = r.qualidade || 'Denunciante';
 
+      const locOco = extrairLocalOcorrencia(r);
+      await definirGeo('oco', locOco.dist, locOco.conc, locOco.freg);
+      document.getElementById('ocoRua').value = locOco.rua;
+      document.getElementById('ocoPorta').value = locOco.porta || 'N.º ';
+      document.getElementById('ocoAndar').value = locOco.andar;
+      document.getElementById('ocoCP').value = locOco.cp;
+      if (locOco.cp) formatarCP('ocoCP');
+
       document.getElementById('nome').value = r.nome || '';
       document.getElementById('dataNasc').value = r.dataNasc || '';
       calcularIdade();
@@ -2419,6 +2470,7 @@
         if (el && r.extras) el.value = r.extras[ex.id] || '';
       }
 
+      guardarContexto();
       avaliarCoresObrigatorios();
       abrirAba('registo');
       window.scrollTo({ top: 0, behavior: 'smooth' });
