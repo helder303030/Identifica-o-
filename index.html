@@ -374,13 +374,21 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed #94a3b8;
-      font-size: 0.85rem;
-      white-space: pre-line;
-      line-height: 1.45;
+      font-size: 0.86rem;
+      line-height: 1.55;
       color: #1e293b;
     }
 
     .hist-compact.open .hist-expanded { display: block; }
+
+    .hist-linha {
+      margin-bottom: 3px;
+    }
+
+    .hist-pergunta {
+      font-weight: 800;
+      color: #0f172a;
+    }
 
     .hist-photos-grid {
       display: flex;
@@ -454,15 +462,24 @@
 
     .modal-bg.open { display: flex; }
 
+    #modalAvisoInicial {
+      z-index: 450;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
     .modal-card {
       width: 100%;
       max-width: 460px;
       background: #ffffff;
-      border: 2px solid #dc2626;
+      border: 2px solid #1e3a8a;
       border-radius: 12px;
       padding: 16px;
       max-height: 88vh;
       overflow-y: auto;
+    }
+
+    .modal-card.danger-border {
+      border-color: #dc2626;
     }
 
     .lightbox-card {
@@ -549,6 +566,20 @@
 </head>
 <body>
 
+  <!-- AVISO INICIAL DE UTILIZAÇÃO PESSOAL E ARMAZENAMENTO LOCAL -->
+  <div id="modalAvisoInicial" class="modal-bg open">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px 0; color:#1e3a8a;">Aviso de Utilização Pessoal</h3>
+      <p style="margin:0 0 10px 0; font-size:0.9rem; line-height:1.5; color:#1e293b;">
+        Esta aplicação destina-se a <strong>utilização estritamente pessoal</strong>.
+      </p>
+      <p style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.5; color:#1e293b;">
+        Todos os registos, definições e fotografias inseridos ficam guardados <strong>exclusivamente no armazenamento local deste dispositivo</strong>, não sendo enviados automaticamente para servidores externos. É da sua responsabilidade manter cópias de segurança periódicas e proteger o acesso ao equipamento.
+      </p>
+      <button type="button" class="btn btn-primary" onclick="aceitarAvisoInicial()">Compreendi</button>
+    </div>
+  </div>
+
   <div class="topbar">
     <div class="brand">
       <img src="images.png" alt="SIP" />
@@ -574,7 +605,7 @@
       <button type="button" class="btn btn-neutral btn-sm" onclick="cancelarEdicao()">Cancelar</button>
     </div>
 
-    <!-- 1. Título da Ocorrência (com lista + Outro) -->
+    <!-- 1. Título da Ocorrência -->
     <div class="card sec-titulo" data-field-key="tituloOcorrencia">
       <div class="field" style="margin-bottom:0;">
         <label for="tituloOcorrenciaSelect" data-label-key="tituloOcorrencia">Título da Ocorrência</label>
@@ -588,7 +619,7 @@
       </div>
     </div>
 
-    <!-- 2. NUIPC (esquerda) e NPP (direita) no mesmo retângulo -->
+    <!-- 2. NUIPC e NPP -->
     <div class="card sec-processo" data-field-key="processo">
       <div class="row" style="gap:12px;">
         <div class="field" style="margin-bottom:0;" data-field-key="nuipc">
@@ -968,7 +999,7 @@
       </div>
     </div>
 
-    <!-- Observações: logo abaixo da viatura e acima da fotografia -->
+    <!-- Observações -->
     <div class="card sec-obs" data-field-key="observacoes">
       <div class="card-title"><span data-label-key="observacoes">Observações</span></div>
       <div class="field" style="margin-bottom:0;">
@@ -976,7 +1007,7 @@
       </div>
     </div>
 
-    <!-- Fotografia do Documento perto do botão Gravar -->
+    <!-- Fotografia do Documento -->
     <div class="card sec-foto">
       <div class="card-title">Fotografia do Documento</div>
       <button type="button" class="btn btn-accent" onclick="document.getElementById('fotoDocCamInput').click()">
@@ -986,15 +1017,24 @@
       <div id="previewFotosDoc" class="photo-strip"></div>
     </div>
 
-    <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.98rem;" onclick="tentarGravar()">
-      Gravar Identificação
-    </button>
+    <div class="grid-2" style="gap:10px;">
+      <button type="button" class="btn btn-primary" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar(false)">
+        Gravar Identificação
+      </button>
+      <button type="button" class="btn btn-success" style="padding:13px; font-size:0.95rem;" onclick="tentarGravar(true)">
+        Gravar + Novo Interveniente
+      </button>
+    </div>
   </div>
 
   <!-- ABA 2: HISTÓRICO -->
   <div id="panelHistorico" class="panel">
     <div class="card">
-      <div class="card-title">Filtrar por Data</div>
+      <div class="card-title">Pesquisa e Filtro por Data</div>
+      <div class="field">
+        <label for="pesquisaHist">Pesquisa Rápida (Nome, NIF, Matrícula, NUIPC/NPP, Local ou Ocorrência)</label>
+        <input type="search" id="pesquisaHist" placeholder="Escreva para filtrar..." oninput="renderizarHistorico()" />
+      </div>
       <div class="grid-3" style="margin-bottom:10px;">
         <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="filtrarHoje()">Hoje</button>
         <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="filtrarOntem()">Ontem</button>
@@ -1073,11 +1113,21 @@
         <div id="listaConfigCampos"></div>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-title">Cópia de Segurança e Manutenção</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-accent" onclick="exportarBackup()">Exportar Backup (JSON)</button>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('inputImportarBackup').click()">Importar Backup</button>
+      </div>
+      <input type="file" id="inputImportarBackup" accept=".json,application/json" style="display:none;" onchange="importarBackup(event)" />
+      <button type="button" class="btn btn-danger" onclick="iniciarLimpezaHistorico()">Limpar Histórico Todo</button>
+    </div>
   </div>
 
   <!-- MODAL DE CAMPOS EM FALTA -->
   <div id="modalFaltas" class="modal-bg">
-    <div class="modal-card">
+    <div class="modal-card danger-border">
       <h3 style="margin:0 0 6px 0; color:#b91c1c;">Campos por preencher</h3>
       <div style="font-size:0.84rem; color:#475569;">
         Os seguintes campos encontram-se por preencher (Segurança Social e Utente não geram aviso):
@@ -1086,6 +1136,18 @@
       <div class="grid-2">
         <button type="button" class="btn btn-neutral" onclick="fecharModalFaltas()">Voltar</button>
         <button type="button" class="btn btn-success" onclick="confirmarGravarComFaltas()">Gravar Assim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO SEM CABEÇALHO DO NAVEGADOR -->
+  <div id="modalConfirmar" class="modal-bg">
+    <div class="modal-card danger-border">
+      <h3 id="confirmarTitulo" style="margin:0 0 8px 0; color:#b91c1c;">Confirmar ação</h3>
+      <p id="confirmarTexto" style="margin:0 0 14px 0; font-size:0.9rem; line-height:1.45; color:#1e293b;"></p>
+      <div class="grid-2">
+        <button type="button" class="btn btn-neutral" onclick="fecharModalConfirmar()">Cancelar</button>
+        <button type="button" id="btnConfirmarAcao" class="btn btn-danger" onclick="executarConfirmacao()">Confirmar</button>
       </div>
     </div>
   </div>
@@ -1106,9 +1168,9 @@
   <div id="toast" class="toast">OK</div>
 
   <script>
-    const DB_REGISTOS = 'sip_db_v8';
-    const DB_CTX = 'sip_ctx_v8';
-    const DB_CFG = 'sip_cfg_v8';
+    const DB_REGISTOS = 'sip_db_v9';
+    const DB_CTX = 'sip_ctx_v9';
+    const DB_CFG = 'sip_cfg_v9';
 
     const TITULOS_OCORRENCIA_PADRAO = [
       "Furto",
@@ -1562,6 +1624,31 @@
     let escolhaMesmaMorada = '';
     let fotosDocumentoAtuais = [];
     let pendenteFaltas = null;
+    let manterOcorrenciaAposGravar = false;
+    let acaoConfirmarPendente = null;
+
+    function aceitarAvisoInicial() {
+      document.getElementById('modalAvisoInicial').classList.remove('open');
+    }
+
+    function abrirModalConfirmar(titulo, texto, labelBotao, callback) {
+      document.getElementById('confirmarTitulo').textContent = titulo;
+      document.getElementById('confirmarTexto').textContent = texto;
+      document.getElementById('btnConfirmarAcao').textContent = labelBotao || 'Confirmar';
+      acaoConfirmarPendente = callback;
+      document.getElementById('modalConfirmar').classList.add('open');
+    }
+
+    function fecharModalConfirmar() {
+      acaoConfirmarPendente = null;
+      document.getElementById('modalConfirmar').classList.remove('open');
+    }
+
+    function executarConfirmacao() {
+      const fn = acaoConfirmarPendente;
+      fecharModalConfirmar();
+      if (typeof fn === 'function') fn();
+    }
 
     function salvarCfg() {
       localStorage.setItem(DB_CFG, JSON.stringify(cfg));
@@ -1812,11 +1899,18 @@
       const selF = document.getElementById(`${prefix}Freguesia`);
       const capP = capPrefix(prefix);
 
+      document.getElementById(`manWrap${capP}Distrito`).style.display = 'none';
+      document.getElementById(`wrap${capP}Distrito`).style.display = 'block';
+      document.getElementById(`manWrap${capP}Concelho`).style.display = 'none';
+      document.getElementById(`wrap${capP}Concelho`).style.display = 'block';
+      document.getElementById(`manWrap${capP}Freguesia`).style.display = 'none';
+      document.getElementById(`wrap${capP}Freguesia`).style.display = 'block';
+      selD.value = '';
+      popularConcelhos(prefix, '');
+
       if (dist) {
         const optD = Array.from(selD.options).find(o => o.value && dist.toLowerCase().includes(o.value.toLowerCase()));
         if (optD) {
-          document.getElementById(`manWrap${capP}Distrito`).style.display = 'none';
-          document.getElementById(`wrap${capP}Distrito`).style.display = 'block';
           selD.value = optD.value;
           popularConcelhos(prefix, optD.value);
         } else {
@@ -1827,8 +1921,6 @@
       if (conc) {
         const optC = Array.from(selC.options).find(o => o.value && conc.toLowerCase().includes(o.value.toLowerCase()));
         if (optC) {
-          document.getElementById(`manWrap${capP}Concelho`).style.display = 'none';
-          document.getElementById(`wrap${capP}Concelho`).style.display = 'block';
           selC.value = optC.value;
           popularFreguesias(prefix, selD.value, optC.value);
         } else {
@@ -1839,8 +1931,6 @@
       if (freg) {
         const optF = Array.from(selF.options).find(o => o.value && freg.toLowerCase().includes(o.value.toLowerCase()));
         if (optF) {
-          document.getElementById(`manWrap${capP}Freguesia`).style.display = 'none';
-          document.getElementById(`wrap${capP}Freguesia`).style.display = 'block';
           selF.value = optF.value;
         } else {
           ativarManualGeo(prefix, 'freguesia');
@@ -1869,7 +1959,7 @@
 
     function preencherGPS(alvo) {
       if (!navigator.geolocation) {
-        alert('GPS indisponível.');
+        mostrarToast('GPS indisponível neste dispositivo.');
         return;
       }
       navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -1903,7 +1993,7 @@
           if (alvo === 'ocorrencia') guardarContexto();
           avaliarCoresObrigatorios();
         }
-      }, () => alert('Sem sinal ou permissão GPS.'), { enableHighAccuracy: true, timeout: 10000 });
+      }, () => mostrarToast('Sem sinal ou permissão GPS.'), { enableHighAccuracy: true, timeout: 10000 });
     }
 
     function alternarNaturalidade() {
@@ -2034,6 +2124,28 @@
       }));
     }
 
+    function limparContextoOcorrencia() {
+      localStorage.removeItem(DB_CTX);
+      voltarListaSimples('tituloOcorrenciaSelect', 'tituloOcorrenciaManual', 'wrapTituloOco', 'manWrapTituloOco');
+      document.getElementById('nuipc').value = '';
+      document.getElementById('npp').value = '';
+      const hEl = document.getElementById('horaOcorrencia');
+      delete hEl.dataset.touched;
+      hEl.value = new Date().toTimeString().slice(0, 5);
+      document.getElementById('qualidade').value = 'Denunciante';
+      popularDistritos('oco');
+      ['manWrapOcoDistrito', 'manWrapOcoConcelho', 'manWrapOcoFreguesia'].forEach(mw => {
+        document.getElementById(mw).style.display = 'none';
+      });
+      ['wrapOcoDistrito', 'wrapOcoConcelho', 'wrapOcoFreguesia'].forEach(w => {
+        document.getElementById(w).style.display = 'block';
+      });
+      document.getElementById('ocoRua').value = '';
+      document.getElementById('ocoPorta').value = 'N.º ';
+      document.getElementById('ocoAndar').value = '';
+      document.getElementById('ocoCP').value = '';
+    }
+
     async function carregarContexto() {
       const c = JSON.parse(localStorage.getItem(DB_CTX)) || {};
       if (c.tituloOcorrencia) {
@@ -2079,10 +2191,14 @@
       const ocoCP = document.getElementById('ocoCP').value.trim();
       const localOcorrencia = [ocoRua, ocoPorta === 'N.º' ? '' : ocoPorta, ocoAndar, ocoCP, ocoFreg, ocoConc, ocoDist].filter(Boolean).join(', ');
 
-      const natEst = document.getElementById('origemNat').value === 'ESTRANGEIRO';
-      const natTexto = natEst
-        ? (document.getElementById('paisNat').value ? `País: ${document.getElementById('paisNat').value}` : '')
-        : [lerGeo('nat', 'freguesia'), lerGeo('nat', 'concelho'), lerGeo('nat', 'distrito')].filter(Boolean).join(', ');
+      const origemNat = document.getElementById('origemNat').value;
+      const paisNat = document.getElementById('paisNat').value;
+      const natDist = lerGeo('nat', 'distrito');
+      const natConc = lerGeo('nat', 'concelho');
+      const natFreg = lerGeo('nat', 'freguesia');
+      const natTexto = origemNat === 'ESTRANGEIRO'
+        ? (paisNat ? `País: ${paisNat}` : '')
+        : [natFreg, natConc, natDist].filter(Boolean).join(', ');
 
       const morD = lerGeo('mor', 'distrito');
       const morC = lerGeo('mor', 'concelho');
@@ -2128,8 +2244,20 @@
         utente: document.getElementById('utente').value.trim(),
         profissao: document.getElementById('profissao').value.trim(),
         estadoCivil,
+        origemNat,
+        paisNat,
+        natDist,
+        natConc,
+        natFreg,
         naturalidade: natTexto,
         mesmaMoradaOcorrencia: escolhaMesmaMorada,
+        morD,
+        morC,
+        morF,
+        morRua,
+        morPorta,
+        morAndar,
+        morCP,
         morada,
         contacto1: document.getElementById('contacto1').value.trim(),
         contacto2: document.getElementById('contacto2').value.trim(),
@@ -2161,7 +2289,8 @@
       return f;
     }
 
-    function tentarGravar() {
+    function tentarGravar(manterOcorrencia) {
+      manterOcorrenciaAposGravar = Boolean(manterOcorrencia);
       const d = recolherDados();
       const faltas = obterFaltas(d);
       if (faltas.length > 0) {
@@ -2196,10 +2325,16 @@
         mostrarToast('Registo atualizado!');
       } else {
         registos.unshift(d);
-        mostrarToast('Identificação gravada!');
+        mostrarToast(manterOcorrenciaAposGravar ? 'Gravado! Preencha o próximo interveniente.' : 'Identificação gravada!');
       }
       localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
       limparPessoa();
+      if (manterOcorrenciaAposGravar) {
+        guardarContexto();
+      } else {
+        limparContextoOcorrencia();
+      }
+      manterOcorrenciaAposGravar = false;
       atualizarContador();
     }
 
@@ -2207,6 +2342,7 @@
       idEmEdicao = null;
       document.getElementById('bannerEdicao').classList.remove('active');
       limparPessoa();
+      limparContextoOcorrencia();
       mostrarToast('Edição cancelada.');
     }
 
@@ -2244,6 +2380,11 @@
       document.getElementById('profissao').value = r.profissao || '';
       await definirSeletorOuManual('estadoCivilSelect', 'estadoCivilManual', 'wrapEstadoCivil', 'manWrapEstadoCivil', r.estadoCivil || '');
 
+      document.getElementById('origemNat').value = r.origemNat || 'PT';
+      alternarNaturalidade();
+      if (r.paisNat) document.getElementById('paisNat').value = r.paisNat;
+      await definirGeo('nat', r.natDist || '', r.natConc || '', r.natFreg || '');
+
       if (r.mesmaMoradaOcorrencia) {
         escolhaMesmaMorada = r.mesmaMoradaOcorrencia;
         document.getElementById('bolinhaSim').classList.toggle('selected', escolhaMesmaMorada === 'SIM');
@@ -2253,6 +2394,13 @@
         document.getElementById('bolinhaSim').classList.remove('selected');
         document.getElementById('bolinhaNao').classList.remove('selected');
       }
+
+      await definirGeo('mor', r.morD || '', r.morC || '', r.morF || '');
+      document.getElementById('morRua').value = r.morRua || '';
+      document.getElementById('morPorta').value = r.morPorta || 'N.º ';
+      document.getElementById('morAndar').value = r.morAndar || '';
+      document.getElementById('morCP').value = r.morCP || '';
+      formatarCP('morCP');
 
       document.getElementById('contacto1').value = r.contacto1 || '';
       document.getElementById('contacto2').value = r.contacto2 || '';
@@ -2288,6 +2436,9 @@
         if (el) el.value = '';
       });
       document.getElementById('morPorta').value = 'N.º ';
+      document.getElementById('origemNat').value = 'PT';
+      document.getElementById('paisNat').value = '';
+      alternarNaturalidade();
       escolhaMesmaMorada = '';
       document.getElementById('bolinhaSim').classList.remove('selected');
       document.getElementById('bolinhaNao').classList.remove('selected');
@@ -2323,39 +2474,69 @@
       return `${d}/${m}/${y}`;
     }
 
-    function textoHistoricoPT(r) {
-      const l = [];
-      if (r.tituloOcorrencia) l.push(`Ocorrência: ${r.tituloOcorrencia}`);
-      if (r.horaOcorrencia) l.push(`Hora da Ocorrência: ${r.horaOcorrencia}`);
-      l.push(`Qualidade: ${r.qualidade}`);
-      l.push(`Nome Completo: ${r.nome || '(Sem nome)'}`);
-      if (r.nuipc) l.push(`NUIPC: ${r.nuipc}`);
-      if (r.npp) l.push(`NPP: ${r.npp}`);
-      if (r.localOcorrencia) l.push(`Local da Ocorrência: ${r.localOcorrencia}`);
-      if (r.dataNasc) l.push(`Data de Nascimento: ${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`);
-      if (r.tipoDoc || r.numDoc) l.push(`Documento: ${r.tipoDoc || ''} ${r.numDoc || ''}`.trim());
-      if (r.validadeDoc) l.push(`Validade do Documento: ${formatarDataPT(r.validadeDoc)}`);
-      if (r.emissaoDoc) l.push(`Emissão do Documento: ${formatarDataPT(r.emissaoDoc)}`);
-      if (r.filiacao) l.push(`Filiação: ${r.filiacao}`);
-      if (r.nif) l.push(`NIF: ${r.nif}`);
-      if (r.niss) l.push(`N.º Segurança Social: ${r.niss}`);
-      if (r.utente) l.push(`N.º de Utente: ${r.utente}`);
-      if (r.profissao) l.push(`Profissão: ${r.profissao}`);
-      if (r.estadoCivil) l.push(`Estado Civil: ${r.estadoCivil}`);
-      if (r.naturalidade) l.push(`Naturalidade: ${r.naturalidade}`);
-      if (r.morada) l.push(`Morada Completa: ${r.morada}`);
-      if (r.contacto1) l.push(`Contacto 1: ${r.contacto1}`);
-      if (r.contacto2) l.push(`Contacto 2: ${r.contacto2}`);
+    function paresHistorico(r) {
+      const pares = [];
+      if (r.tituloOcorrencia) pares.push(['Ocorrência', r.tituloOcorrencia]);
+      if (r.horaOcorrencia) pares.push(['Hora da Ocorrência', r.horaOcorrencia]);
+      pares.push(['Qualidade', r.qualidade]);
+      pares.push(['Nome Completo', r.nome || '(Sem nome)']);
+      if (r.nuipc) pares.push(['NUIPC', r.nuipc]);
+      if (r.npp) pares.push(['NPP', r.npp]);
+      if (r.localOcorrencia) pares.push(['Local da Ocorrência', r.localOcorrencia]);
+      if (r.dataNasc) pares.push(['Data de Nascimento', `${formatarDataPT(r.dataNasc)}${r.idade ? ` (${r.idade})` : ''}`]);
+      if (r.tipoDoc || r.numDoc) pares.push(['Documento', `${r.tipoDoc || ''} ${r.numDoc || ''}`.trim()]);
+      if (r.validadeDoc) pares.push(['Validade do Documento', formatarDataPT(r.validadeDoc)]);
+      if (r.emissaoDoc) pares.push(['Emissão do Documento', formatarDataPT(r.emissaoDoc)]);
+      if (r.filiacao) pares.push(['Filiação', r.filiacao]);
+      if (r.nif) pares.push(['NIF', r.nif]);
+      if (r.niss) pares.push(['N.º Segurança Social', r.niss]);
+      if (r.utente) pares.push(['N.º de Utente', r.utente]);
+      if (r.profissao) pares.push(['Profissão', r.profissao]);
+      if (r.estadoCivil) pares.push(['Estado Civil', r.estadoCivil]);
+      if (r.naturalidade) pares.push(['Naturalidade', r.naturalidade]);
+      if (r.mesmaMoradaOcorrencia) pares.push(['Morada Igual à Ocorrência', r.mesmaMoradaOcorrencia === 'SIM' ? 'Sim' : 'Não']);
+      if (r.morada) pares.push(['Morada Completa', r.morada]);
+      if (r.contacto1) pares.push(['Contacto 1', r.contacto1]);
+      if (r.contacto2) pares.push(['Contacto 2', r.contacto2]);
       if (r.matricula || r.marca || r.modelo || r.cor) {
-        l.push(`Viatura: ${[r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')}`);
+        pares.push(['Viatura', [r.matricula, r.marca, r.modelo, r.cor].filter(Boolean).join(' | ')]);
       }
-      if (r.observacoes) l.push(`Observações: ${r.observacoes}`);
+      if (r.observacoes) pares.push(['Observações', r.observacoes]);
       if (r.extras) {
         for (const ex of cfg.extras) {
-          if (r.extras[ex.id]) l.push(`${ex.titulo}: ${r.extras[ex.id]}`);
+          if (r.extras[ex.id]) pares.push([ex.titulo, r.extras[ex.id]]);
         }
       }
-      return l.join('\n');
+      return pares;
+    }
+
+    function htmlHistoricoFormatado(r) {
+      return paresHistorico(r)
+        .map(([p, v]) => `<div class="hist-linha"><span class="hist-pergunta">${p}:</span> ${v}</div>`)
+        .join('');
+    }
+
+    function textoHistoricoPT(r) {
+      return paresHistorico(r).map(([p, v]) => `${p}: ${v}`).join('\n');
+    }
+
+    async function copiarTextoRegisto(ev, id) {
+      ev.stopPropagation();
+      const r = registos.find(x => x.id === id);
+      if (!r) return;
+      const texto = textoHistoricoPT(r);
+      try {
+        await navigator.clipboard.writeText(texto);
+        mostrarToast('Texto copiado!');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = texto;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        mostrarToast('Texto copiado!');
+      }
     }
 
     function dataURLparaFicheiro(dataUrl, nomeFicheiro) {
@@ -2446,11 +2627,104 @@
 
     function eliminarRegisto(ev, id) {
       ev.stopPropagation();
-      if (!confirm('Eliminar este registo?')) return;
-      registos = registos.filter(x => x.id !== id);
-      localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
-      atualizarContador();
-      renderizarHistorico();
+      abrirModalConfirmar(
+        'Eliminar Registo',
+        'Pretende eliminar permanentemente este registo do histórico?',
+        'Eliminar',
+        () => {
+          registos = registos.filter(x => x.id !== id);
+          localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+          atualizarContador();
+          renderizarHistorico();
+          mostrarToast('Registo eliminado.');
+        }
+      );
+    }
+
+    function iniciarLimpezaHistorico() {
+      if (!registos.length) {
+        mostrarToast('O histórico já está vazio.');
+        return;
+      }
+      abrirModalConfirmar(
+        'Limpar Histórico Todo (1.ª Confirmação)',
+        `Vai apagar ${registos.length} registo(s) guardados no dispositivo. Deseja avançar para a segunda confirmação?`,
+        'Continuar',
+        () => {
+          abrirModalConfirmar(
+            'Confirmação Final (2.ª Confirmação)',
+            'Esta ação apaga todos os registos de forma definitiva e não pode ser anulada. Confirma que pretende limpar todo o histórico?',
+            'Apagar Tudo',
+            () => {
+              registos = [];
+              localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+              atualizarContador();
+              renderizarHistorico();
+              mostrarToast('Histórico limpo.');
+            }
+          );
+        }
+      );
+    }
+
+    function exportarBackup() {
+      const payload = {
+        versao: 'sip_v9',
+        exportadoEm: new Date().toISOString(),
+        registos,
+        cfg
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sip_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('Backup exportado!');
+    }
+
+    function importarBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const novosRegistos = Array.isArray(parsed.registos) ? parsed.registos : (Array.isArray(parsed) ? parsed : null);
+          if (!novosRegistos) {
+            mostrarToast('Ficheiro de backup inválido.');
+            return;
+          }
+          abrirModalConfirmar(
+            'Importar Backup',
+            `Restaurar ${novosRegistos.length} registo(s) e substitui os dados atuais guardados no dispositivo?`,
+            'Importar',
+            () => {
+              registos = novosRegistos;
+              localStorage.setItem(DB_REGISTOS, JSON.stringify(registos));
+              if (parsed.cfg && typeof parsed.cfg === 'object') {
+                cfg = { ...cfg, ...parsed.cfg };
+                salvarCfg();
+                popularLista('tituloOcorrenciaSelect', cfg.titulos);
+                popularLista('tipoDocSelect', cfg.docs);
+                popularLista('estadoCivilSelect', cfg.estados);
+                popularLista('corSelect', cfg.cores);
+                popularMarcas();
+                renderizarExtras();
+                aplicarConfigDOM();
+              }
+              atualizarContador();
+              renderizarHistorico();
+              mostrarToast('Backup importado com sucesso!');
+            }
+          );
+        } catch (_) {
+          mostrarToast('Erro ao ler o ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
     }
 
     function toggleCartaoHist(el) {
@@ -2479,8 +2753,19 @@
     }
 
     function renderizarHistorico() {
-      const filtro = document.getElementById('filtroDataHist').value;
-      const lista = filtro ? registos.filter(r => r.dataISO === filtro) : registos;
+      const filtroData = document.getElementById('filtroDataHist').value;
+      const termo = (document.getElementById('pesquisaHist')?.value || '').trim().toLowerCase();
+
+      const lista = registos.filter(r => {
+        if (filtroData && r.dataISO !== filtroData) return false;
+        if (!termo) return true;
+        const alvo = [
+          r.nome, r.nif, r.numDoc, r.matricula, r.nuipc, r.npp,
+          r.tituloOcorrencia, r.localOcorrencia, r.morada, r.contacto1, r.observacoes
+        ].filter(Boolean).join(' ').toLowerCase();
+        return alvo.includes(termo);
+      });
+
       const cont = document.getElementById('listaHistorico');
 
       if (!lista.length) {
@@ -2501,7 +2786,7 @@
           <div class="card-title"><span>${d.includes('-') ? formatarDataPT(d) : d}</span><span>${grupos[d].length}</span></div>
           ${grupos[d].map(r => {
             const proc = [r.nuipc ? `NUIPC: ${r.nuipc}` : '', r.npp ? `NPP: ${r.npp}` : ''].filter(Boolean).join(' • ');
-            const detalhes = textoHistoricoPT(r);
+            const detalhesHtml = htmlHistoricoFormatado(r);
             const fotosHtml = (r.fotosDoc && r.fotosDoc.length)
               ? `<div class="hist-photos-grid">${r.fotosDoc.map((src, i) => `
                   <div class="hist-photo-card" onclick="event.stopPropagation()">
@@ -2520,14 +2805,15 @@
                 </div>
                 ${proc ? `<div style="font-size:0.78rem; color:#1d4ed8; font-weight:700; margin-top:2px;">${proc}</div>` : ''}
                 <div class="hist-expanded">
-                  <div>${detalhes}</div>
+                  <div>${detalhesHtml}</div>
                   ${fotosHtml}
                   <div class="grid-4" style="margin-top:10px;">
+                    <button type="button" class="btn btn-neutral btn-sm" style="width:100%;" onclick="copiarTextoRegisto(event, ${r.id})">Copiar Texto</button>
                     <button type="button" class="btn btn-accent btn-sm" style="width:100%;" onclick="editarRegisto(event, ${r.id})">Editar</button>
                     <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="partilharTXT(event, ${r.id})">Partilhar TXT</button>
                     <button type="button" class="btn btn-success btn-sm" style="width:100%;" onclick="enviarTextoEFotos(event, ${r.id})">Enviar Texto + Fotos</button>
-                    <button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="eliminarRegisto(event, ${r.id})">Eliminar</button>
                   </div>
+                  <button type="button" class="btn btn-danger btn-sm" style="width:100%; margin-top:8px;" onclick="eliminarRegisto(event, ${r.id})">Eliminar</button>
                 </div>
               </div>
             `;
@@ -2550,7 +2836,7 @@
     function adicionarOpcaoLista() {
       const alvo = document.getElementById('alvoListaCfg').value;
       const val = document.getElementById('novaOpcaoLista').value.trim();
-      if (!val) { alert('Indique a opção.'); return; }
+      if (!val) { mostrarToast('Indique a opção.'); return; }
 
       if (alvo === 'titulos') {
         if (!cfg.titulos.includes(val)) cfg.titulos.push(val);
@@ -2595,7 +2881,7 @@
     function adicionarCampoExtra() {
       const titulo = document.getElementById('novoCampoTitulo').value.trim();
       const tipo = document.getElementById('novoCampoTipo').value;
-      if (!titulo) { alert('Indique o título.'); return; }
+      if (!titulo) { mostrarToast('Indique o título.'); return; }
       cfg.extras.push({
         id: 'ex_' + Date.now(),
         titulo,
